@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Zap } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import cover from "./assets/cover.webp";
@@ -28,22 +28,16 @@ function Cover() {
 }
 
 function Work() {
-  const preview = useRef(null);
   return (
     <article className="spread work">
       <div className="showcase">
-        <button className="preview" onClick={() => preview.current.showModal()}>
-          <img src={mapImage} alt="What Breaks dependency map with the components folder expanded" />
-          <span>Enlarge map <ArrowUpRight size={18} /></span>
-        </button>
-        <dialog ref={preview} aria-label="What Breaks screenshot">
-          <form method="dialog"><button>Close ×</button></form>
-          <div className="scroll"><img src={mapImage} alt="What Breaks analyzing its own repository" /></div>
-        </dialog>
+        <figure className="app-window">
+          <figcaption><span aria-hidden="true" />What Breaks</figcaption>
+          <img src={mapImage} alt="What Breaks showing dependencies for the expanded components folder" />
+        </figure>
       </div>
       <div className="copy">
         <h1>What Breaks</h1>
-        <p className="balloon">If I move this file, what else breaks?</p>
         <p>I built What Breaks to trace imports in public JavaScript and TypeScript repositories. Explore the interactive dependency map to see how files connect and spot imports that couldn’t be resolved.</p>
         <b>TypeScript · Next.js · React Flow</b>
         <a className="action" href={github + "/WhatBreaks"}>View on GitHub <ArrowUpRight /></a>
@@ -88,9 +82,25 @@ function currentPage() {
 
 export default function App() {
   const [index, setIndex] = useState(currentPage);
+  const [flip, setFlip] = useState(null);
   const start = useRef(null);
   const reader = useRef(null);
   const Page = pages[index].render;
+
+  const Previous = flip && pages[flip.from].render;
+
+  // Keep the footer attached to the book when mobile pages differ in height.
+  useLayoutEffect(() => {
+    if (!flip) return;
+    const book = reader.current;
+    const height = book.firstElementChild.offsetHeight;
+    const animation = book.animate(
+      [{ height: flip.height + "px" }, { height: height + "px" }],
+      { duration: 630, easing: "cubic-bezier(.38,0,.62,1)" },
+    );
+    animation.onfinish = () => setFlip(null);
+    return () => animation.cancel();
+  }, [flip]);
 
   const turn = useCallback((step) => {
     const destination = pages[index + step];
@@ -100,13 +110,14 @@ export default function App() {
   useEffect(() => {
     function navigate() {
       const next = currentPage();
-      reader.current.dataset.direction = next > index ? "forward" : "back";
+      if (next === index) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setFlip(reduce ? null : { from: index, height: reader.current.offsetHeight });
       setIndex(next);
       window.scrollTo(0, 0);
       reader.current.focus({ preventScroll: true });
     }
     function onKey(event) {
-      if (document.querySelector("dialog[open]")) return;
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       if (event.key === "ArrowRight") turn(1);
       if (event.key === "ArrowLeft") turn(-1);
@@ -142,9 +153,16 @@ export default function App() {
         <a className="github" href={github}><FaGithub /> GitHub <ArrowUpRight size={17} /></a>
       </header>
       <main ref={reader} tabIndex={-1} aria-label={pages[index].title}
-        onTouchStart={e => { start.current = !e.target.closest("dialog") && e.touches.length === 1 ? e.touches[0] : null; }}
+        onTouchStart={e => { start.current = e.touches.length === 1 ? e.touches[0] : null; }}
         onTouchEnd={onSwipe}>
         <Page key={index} />
+        {flip && (
+          <div key={index + "-turn"} inert className={index > flip.from ? "turn" : "turn reverse"}>
+            <div className="stationary"><Previous /></div>
+            <div className="leaf front"><Previous /></div>
+            <div className="leaf back"><Page /></div>
+          </div>
+        )}
       </main>
       <footer>
         <button disabled={!index} onClick={() => turn(-1)}><ArrowLeft /> Prev</button>

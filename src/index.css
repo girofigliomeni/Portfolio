@@ -40,7 +40,7 @@ header { padding: 16px 0 }
   font: 400 1.5rem/1 Bangers, Impact, sans-serif;
   letter-spacing: .04em;
 }
-.brand { font-size: clamp(26px,3vw,44px); gap: .1em; transform: rotate(-3deg) }
+.brand { font-size: clamp(26px,3vw,44px); gap: .1em }
 .brand svg { color: var(--red); stroke: var(--ink); width: 1.15em; height: 1.15em }
 nav { gap: 1em }
 nav a,.github { padding: 7px 17px; letter-spacing: .06em }
@@ -48,7 +48,7 @@ nav a[aria-current] { background: var(--ink); color: var(--paper); transform: sk
 nav a:hover { text-decoration: underline; text-underline-offset: 4px }
 .github { border: 2px solid; box-shadow: 3px 3px; }
 .github:hover,button:enabled:hover { background: var(--gold) }
-main { container-type: inline-size; perspective: 1800px; outline: none; touch-action: pan-y pinch-zoom }
+main { container-type: inline-size; position: relative; overflow: clip; outline: none; touch-action: pan-y pinch-zoom }
 article { min-height: 49cqw; position: relative }
 .cover,.scene,.copy { border: var(--line); overflow: hidden }
 .cover img,.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
@@ -92,16 +92,43 @@ button:disabled { opacity: .35; cursor: default }
 }
 .copy h1 { font-size: 7.5cqw; transform: rotate(-4deg); margin: 0 0 .12em }
 .copy p,.scene p { font: 700 max(18px,1.84cqw)/1.28 "Comic Neue", sans-serif }
-.balloon { padding: .7em 1.2em; background: white; border: 3px solid; border-radius: 50%; text-align: center }
 .copy b,.about h2 { font: 700 max(17px,1.65cqw) "Barlow Condensed", sans-serif; text-transform: uppercase }
 .about img { object-position: 96% center }
-@media (prefers-reduced-motion:no-preference) {
-  main[data-direction] article { animation: flip .46s ease-out; transform-origin: left }
-  main[data-direction=back] article { transform-origin: right; --angle: 72deg }
-  @keyframes flip {
-    from { transform: rotateY(var(--angle,-72deg)); filter: brightness(.52) }
-    to { transform: rotateY(0); filter: brightness(1) }
-  }
+/* The old left half stays still until the reverse of the leaf covers it.
+   Mirroring the clips and the rotation reverses the same turn. */
+.turn {
+  --outgoing: inset(0 0 0 50%);
+  --incoming: inset(0 50% 0 0);
+  --angle: -180deg;
+  --shade: to left;
+  position: absolute; inset: 0; perspective: 235cqw; pointer-events: none;
+}
+.turn.reverse {
+  --outgoing: inset(0 50% 0 0);
+  --incoming: inset(0 0 0 50%);
+  --angle: 180deg;
+  --shade: to right;
+}
+.turn > div { position: absolute; inset: 0; background: var(--paper) }
+.stationary,.back { clip-path: var(--incoming) }
+.front { clip-path: var(--outgoing) }
+.leaf {
+  backface-visibility: hidden;
+  animation: turn-sheet 630ms cubic-bezier(.38,0,.62,1) both;
+}
+.back { --start: calc(-1 * var(--angle)); --end: 0deg }
+.leaf::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(var(--shade), #24150042, #fff4 30%, #301b0099 50%, #fff3 68%, #321f0044);
+  animation: paper-light 630ms ease-in-out both;
+}
+@keyframes turn-sheet {
+  from { transform: rotateY(var(--start, 0deg)) }
+  to { transform: rotateY(var(--end, var(--angle))) }
+}
+@keyframes paper-light {
+  0%,100% { opacity: 0 }
+  45% { opacity: 1 }
 }
 @media(max-width:760px) {
   header { flex-wrap: wrap; gap: 14px; padding: 12px 0 }
@@ -129,15 +156,20 @@ button:disabled { opacity: .35; cursor: default }
   border: var(--line);
   background: radial-gradient(#21212145 1px,transparent 1.5px) 0 0/5px 5px var(--gold);
 }
-.preview { display: block; padding: 0; border: 3px solid; background: var(--paper); box-shadow: 5px 5px }
-.preview img, dialog img { width: 100%; display: block }
-.preview span { display: flex; align-items: center; justify-content: center; padding: 10px; font-size: 20px }
-dialog { padding: 0; border: var(--line); width: min(95vw,145vh); max-width: 96vw; background: var(--paper); touch-action: auto }
-dialog::backdrop { background: #111c }
-dialog form { text-align: right; padding: 0 10px }
-.scroll { overflow: auto; max-height: 80vh }
-.scroll img { min-width: 1024px }
-main:has(dialog[open]) { touch-action: auto }
+.app-window {
+  margin: 0; width: 100%; overflow: hidden; background: #202124;
+  border: 3px solid var(--ink); border-radius: 10px; box-shadow: 5px 6px var(--ink);
+}
+.app-window figcaption {
+  position: relative; padding: 9px; text-align: center; color: #fff;
+  font: 600 13px system-ui, sans-serif; background: #303136;
+}
+.app-window span {
+  position: absolute; left: 12px; top: calc(50% - 4px);
+  width: 8px; height: 8px; border-radius: 50%; background: #ff6259;
+  box-shadow: 14px 0 #ffbf38,28px 0 #35c84a;
+}
+.app-window img { display: block; width: 100% }
 .about .scene p {
   position: absolute; inset: auto 5% 5%; padding: .8em; border: 3px solid;
   background: var(--paper); box-shadow: 4px 4px;
