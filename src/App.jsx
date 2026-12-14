@@ -1,12 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowDown, ArrowUpRight, Zap } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import cover from "./assets/cover.webp";
-import overview from "./assets/overview.webp";
-import details from "./assets/details.webp";
-import roles from "./assets/roles.webp";
-import summary from "./assets/summary.webp";
-import mapImage from "./assets/map.webp";
+import work from "./assets/work.webp";
+import graduation from "./assets/graduation.webp";
 import { FaJs, FaReact, FaNodeJs, FaGitAlt, FaFigma, FaWordpress } from "react-icons/fa";
 import { SiFlutter, SiTailwindcss, SiSupabase, SiFirebase, SiVercel } from "react-icons/si";
 
@@ -14,7 +11,8 @@ const github = "https://github.com/girofigliomeni";
 const pages = [
   { id: "home", title: "Cover", render: Cover },
   { id: "projects", title: "Work", render: Work },
-  { id: "skills", title: "About", render: About },
+  { id: "about", title: "About", render: About },
+  { id: "skills", title: "Skills", render: Skills },
 ];
 
 function Cover() {
@@ -24,7 +22,7 @@ function Cover() {
       <div className="headline">
         <span className="caption">Software Developer</span>
         <h1>Giro <span>Figliomeni</span></h1>
-        <a className="action" href="#projects">View Work <ArrowRight /></a>
+        <a className="action" href="#projects">View Work <ArrowDown /></a>
       </div>
       <div className="issue">Issue <strong>01</strong></div>
     </article>
@@ -35,11 +33,7 @@ function Work() {
   return (
     <article className="spread work">
       <div className="showcase">
-        <figure className="graph"><img src={overview} alt="Dependency graph connecting the app, components and library modules" /></figure>
-        <figure className="details"><img src={details} alt="Dependencies of the selected dependency-map.tsx file" /></figure>
-        <figure className="roles"><img src={roles} alt="Files grouped by role" /></figure>
-        <figure className="module"><img src={mapImage} alt="Expanded components folder" /></figure>
-        <figure className="summary"><img src={summary} alt="Repository summary for What Breaks" /></figure>
+        <img src={work} alt="What Breaks illustrated in four panels. A developer follows the dependency map into a folder and finds a missing import." />
       </div>
       <div className="copy">
         <h1>What Breaks</h1>
@@ -51,122 +45,130 @@ function Work() {
   );
 }
 
-const skills = {
-  Frontend: [["JavaScript", FaJs], ["React", FaReact], ["Flutter", SiFlutter], ["Tailwind CSS", SiTailwindcss]],
-  Backend: [["Node.js", FaNodeJs], ["Supabase", SiSupabase], ["Firebase", SiFirebase], ["Vercel", SiVercel]],
-  Tools: [["Git", FaGitAlt], ["GitHub", FaGithub], ["Figma", FaFigma], ["WordPress", FaWordpress]],
-};
-
 function About() {
   return (
     <article className="spread about">
       <div className="scene">
-        <img src={cover} alt="" />
-        <span className="caption">The origin story</span>
-        <p>I’m Giro Figliomeni, a software developer with an Honours Bachelor of Science in Computer Science from Lakehead University.</p>
+        <img src={graduation} alt="A graduation cap, diploma and laptop overlooking a lakeside campus" />
       </div>
       <div className="copy">
-        <h1>Skills</h1>
-        {Object.entries(skills).map(([group, items]) => (
-          <section key={group}>
-            <h2>{group}</h2>
-            <ul>{items.map(([name, Icon]) => (
-              <li key={name}><Icon aria-hidden="true" />{name}</li>
-            ))}</ul>
-          </section>
-        ))}
-        <a className="action" href="#home">Back to cover <ArrowRight /></a>
+        <h1>About me</h1>
+        <section>
+          <h2>Education</h2>
+          <p>I earned my Honours Bachelor of Science in Computer Science at Lakehead University.</p>
+        </section>
+        <section>
+          <h2>What I’m building</h2>
+          <p>I’m working on What Breaks, a tool that helps developers see which files depend on each other before they change their code.</p>
+        </section>
+        <a className="action" href="#skills">My skills <ArrowDown /></a>
       </div>
     </article>
   );
 }
 
-function currentPage() {
-  return Math.max(0, pages.findIndex(page => location.hash === "#" + page.id));
+const skills = {
+  Frontend: [
+    ["JavaScript", FaJs, "Adds interactivity to web pages, from handling clicks to updating what’s on screen."],
+    ["React", FaReact, "Builds interfaces from reusable components. React keeps this portfolio’s pages and skill panels in sync."],
+    ["Flutter", SiFlutter, "Builds mobile, web and desktop interfaces from a shared Dart codebase."],
+    ["Tailwind CSS", SiTailwindcss, "Combines utility classes to style layouts, typography and responsive interfaces."],
+  ],
+  Backend: [
+    ["Node.js", FaNodeJs, "Runs JavaScript on servers and powers command-line tools."],
+    ["Supabase", SiSupabase, "Connects applications to a PostgreSQL database, authentication and file storage."],
+    ["Firebase", SiFirebase, "Provides app services such as authentication and real-time data updates."],
+    ["Vercel", SiVercel, "Deploys web applications and creates previews for individual code changes."],
+  ],
+  Tools: [
+    ["Git", FaGitAlt, "Tracks code changes and lets developers work on separate branches."],
+    ["GitHub", FaGithub, "Hosts repositories and brings code reviews, issues and pull requests together."],
+    ["Figma", FaFigma, "Turns interface ideas into layouts, reusable components and clickable prototypes."],
+    ["WordPress", FaWordpress, "Manages website content through pages, posts and customizable themes."],
+  ],
+};
+
+function Skills({ selection, onSelect }) {
+  const [group, index] = selection;
+  const [name, Icon, description] = skills[group][index];
+  return (
+    <article className="spread skills">
+      <div className="copy">
+        <h1>Skills</h1>
+        {Object.entries(skills).map(([category, items]) => (
+          <section key={category}>
+            <h2>{category}</h2>
+            <div className="choices">
+              {items.map(([label, Badge], i) => (
+                <button key={label} aria-pressed={name === label} onClick={() => onSelect([category, i])}>
+                  <Badge aria-hidden="true" />{label}
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+      <section className="spotlight" aria-live="polite" aria-atomic="true">
+        <div className="emblem" key={name}><Icon aria-hidden="true" /></div>
+        <div className="skill-info">
+          <h2>{name}</h2>
+          <p>{description}</p>
+        </div>
+      </section>
+    </article>
+  );
 }
 
 export default function App() {
-  const [index, setIndex] = useState(currentPage);
-  const [flip, setFlip] = useState(null);
-  const start = useRef(null);
-  const reader = useRef(null);
-  const Page = pages[index].render;
-
-  const Previous = flip && pages[flip.from].render;
-
-  const turn = useCallback((step) => {
-    const destination = pages[index + step];
-    if (destination) location.hash = destination.id;
-  }, [index]);
+  const [active, setActive] = useState("home");
+  const [selection, onSelect] = useState(["Frontend", 1]);
 
   useEffect(() => {
-    function navigate() {
-      const next = currentPage();
-      if (next === index) return;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setFlip(reduce ? null : { from: index });
-      setIndex(next);
-      window.scrollTo(0, 0);
-      reader.current.focus({ preventScroll: true });
+    const sections = pages.map(({ id }) => document.getElementById(id));
+    function trackSection() {
+      const current = sections.filter(section =>
+        section.getBoundingClientRect().top <= Math.min(240, window.innerHeight * 0.45)
+      ).at(-1);
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      setActive(atEnd ? sections.at(-1).id : current?.id ?? "home");
     }
-    function onKey(event) {
-      if (event.altKey || event.metaKey || event.ctrlKey) return;
-      if (event.key === "ArrowRight") turn(1);
-      if (event.key === "ArrowLeft") turn(-1);
-    }
-    window.addEventListener("hashchange", navigate);
-    window.addEventListener("keydown", onKey);
+    const target = sections.find(section => "#" + section.id === location.hash);
+    let mounted = true;
+    document.fonts.ready.then(() => {
+      if (mounted && target && location.hash === "#" + target.id) {
+        target.scrollIntoView({ behavior: "instant" });
+        trackSection();
+      }
+    });
+    trackSection();
+    window.addEventListener("scroll", trackSection, { passive: true });
+    window.addEventListener("resize", trackSection);
     return () => {
-      window.removeEventListener("hashchange", navigate);
-      window.removeEventListener("keydown", onKey);
+      mounted = false;
+      window.removeEventListener("scroll", trackSection);
+      window.removeEventListener("resize", trackSection);
     };
-  }, [index, turn]);
-
-  function onSwipe(event) {
-    const origin = start.current;
-    start.current = null;
-    if (!origin) return;
-    const end = event.changedTouches[0];
-    const dx = end.clientX - origin.clientX;
-    if (Math.abs(dx) > Math.max(55, 2 * Math.abs(end.clientY - origin.clientY))) {
-      turn(dx < 0 ? 1 : -1);
-    }
-  }
+  }, []);
 
   return (
     <div className="book">
       <header>
         <a href="#home" className="brand"><Zap fill="currentColor" /> Giro.</a>
         <nav aria-label="Contents">
-          {pages.map(({ id, title }, i) => (
-            <a key={id} href={"#" + id} aria-current={index === i ? "page" : undefined}>{title}</a>
+          {pages.map(({ id, title }) => (
+            <a key={id} href={"#" + id} aria-current={active === id ? "location" : undefined}>{title}</a>
           ))}
         </nav>
         <a className="github" href={github}><FaGithub /> GitHub <ArrowUpRight size={17} /></a>
       </header>
-      <main ref={reader} tabIndex={-1} aria-label={pages[index].title}
-        onTouchStart={e => { start.current = e.touches.length === 1 ? e.touches[0] : null; }}
-        onTouchEnd={onSwipe}>
-        {pages.map(({ id, render: Content }, i) => (
-          <div key={id} className="sheet" inert={i !== index}>
-            <Content />
+      <main>
+        {pages.map(({ id, render: Content }) => (
+          <div id={id} key={id}>
+            <Content selection={selection} onSelect={onSelect} />
           </div>
         ))}
-        {flip && (
-          <div key={index + "-turn"} inert className={index > flip.from ? "turn" : "turn reverse"}>
-            <div className="stationary"><Previous /></div>
-            <div className="leaf front"><Previous /></div>
-            <div className="leaf back" onAnimationEnd={event => {
-              if (event.animationName === "turn-sheet") setFlip(null);
-            }}><Page /></div>
-          </div>
-        )}
       </main>
-      <footer>
-        <button disabled={!index} onClick={() => turn(-1)}><ArrowLeft /> Prev</button>
-        <span aria-live="polite">Page 0{index + 1} / 0{pages.length}</span>
-        <button disabled={index === pages.length - 1} onClick={() => turn(1)}>Next <ArrowRight /></button>
-      </footer>
+      <footer><a href="#home">Back to top ↑</a></footer>
     </div>
   );
 }

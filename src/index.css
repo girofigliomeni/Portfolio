@@ -48,11 +48,13 @@ nav a[aria-current] { background: var(--ink); color: var(--paper); transform: sk
 nav a:hover { text-decoration: underline; text-underline-offset: 4px }
 .github { border: 2px solid; box-shadow: 3px 3px; }
 .github:hover,button:enabled:hover { background: var(--gold) }
-main { display: grid; grid-template-columns: 100%; container-type: inline-size; position: relative; overflow: clip; outline: none; touch-action: pan-y pinch-zoom }
-/* One shared grid track reserves the tallest page before the first turn. */
-.sheet { grid-area: 1 / 1; display: grid; min-width: 0 }
-.sheet[inert] { visibility: hidden }
-.turn article { height: 100% }
+header { position: sticky; top: 0; z-index: 2; background: var(--paper) }
+main { container-type: inline-size; display: grid; gap: clamp(14px,2vw,26px) }
+main > div { scroll-margin-top: 96px; min-width: 0 }
+footer { justify-content: center }
+@media (prefers-reduced-motion:no-preference) {
+  html { scroll-behavior: smooth }
+}
 article { min-height: 49cqw; position: relative }
 .cover,.scene,.copy { border: var(--line); overflow: hidden }
 .cover img,.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
@@ -85,122 +87,96 @@ h1 span { display: block; color: var(--paper); font-size: .94em }
 .issue strong { display: block; font-size: 2.3em }
 footer { padding: 14px 0; text-transform: uppercase; letter-spacing: .12em }
 button { border: 0; background: transparent; padding: 8px; font-size: 1.35rem }
-button:disabled { opacity: .35; cursor: default }
 .spread { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2cqw }
 .scene { position: relative }
-.scene .caption { position: absolute; top: 4%; left: 4%; background: var(--gold); transform: rotate(-3deg) }
 .copy {
   display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
   gap: 2cqw; padding: 3cqw;
   background: radial-gradient(#ed882936 1px,transparent 1.3px) 0 0/5px 5px #fff1c5;
 }
 .copy h1 { font-size: 7.5cqw; transform: rotate(-4deg); margin: 0 0 .12em }
-.copy p,.scene p { font: 700 max(18px,1.84cqw)/1.28 "Comic Neue", sans-serif }
-.copy b,.about h2 { font: 700 max(17px,1.65cqw) "Barlow Condensed", sans-serif; text-transform: uppercase }
-.about img { object-position: 96% center }
-/* The old left half stays still until the reverse of the leaf covers it.
-   Mirroring the clips and the rotation reverses the same turn. */
-.turn {
-  --outgoing: inset(0 0 0 50%);
-  --incoming: inset(0 50% 0 0);
-  --angle: -180deg;
-  --shade: to left;
-  position: absolute; inset: 0; perspective: 235cqw; pointer-events: none;
-}
-.turn.reverse {
-  --outgoing: inset(0 50% 0 0);
-  --incoming: inset(0 0 0 50%);
-  --angle: 180deg;
-  --shade: to right;
-}
-.turn > div { position: absolute; inset: 0; background: var(--paper) }
-.stationary,.back { clip-path: var(--incoming) }
-.front { clip-path: var(--outgoing) }
-.leaf {
-  backface-visibility: hidden;
-  animation: turn-sheet 630ms cubic-bezier(.38,0,.62,1) both;
-}
-.back { --start: calc(-1 * var(--angle)); --end: 0deg }
-.leaf::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(var(--shade), #24150042, #fff4 30%, #301b0099 50%, #fff3 68%, #321f0044);
-  animation: paper-light 630ms ease-in-out both;
-}
-@keyframes turn-sheet {
-  from { transform: rotateY(var(--start, 0deg)) }
-  to { transform: rotateY(var(--end, var(--angle))) }
-}
-@keyframes paper-light {
-  0%,100% { opacity: 0 }
-  45% { opacity: 1 }
-}
+.copy p { font: 700 max(18px,1.84cqw)/1.28 "Comic Neue", sans-serif }
+.copy b { font: 700 max(17px,1.65cqw) "Barlow Condensed", sans-serif; text-transform: uppercase }
 @media(max-width:760px) {
   header { flex-wrap: wrap; gap: 14px; padding: 12px 0 }
   nav { order: 3; width: 100%; gap: 0 }
   .github { font-size: 16px; padding: 6px 10px }
   .book { margin: 12px auto; box-shadow: 3px 4px }
   .cover { min-height: max(440px,144cqw) }
-  .cover img { object-position: 78% top }
+  .cover img { object-position: 87% top }
   .headline { top: auto; bottom: 6%; left: 5% }
   .headline h1 { font-size: 18cqw }
   .issue { font-size: 14px; right: auto; left: 4% }
   .caption { font-size: 15px }
   .spread { grid-template-columns: 1fr; gap: 10px }
   .scene { height: 65cqw }
-  .about img { object-position: 100% 10% }
   .copy { padding: 6cqw; gap: 5cqw }
   .copy h1 { font-size: 14cqw }
   footer { font-size: 14px; padding: 7px 0 }
   button { font-size: 19px; padding: 8px 0 }
 }
 
-.work { grid-template-columns: 57fr 43fr }
-.showcase {
-  display: grid; min-width: 0; gap: .72cqw;
-  grid-template-columns: 23fr 40fr 37fr;
-  grid-template-rows: 40fr 32fr 28fr;
-  grid-template-areas: "graph graph details" "roles module details" "roles summary summary";
+.showcase { position: relative; min-width: 0 }
+.showcase img { position: absolute; width: 100%; height: 100%; object-fit: contain }
+.about h2,.skills .copy h2 {
+  margin: 0 0 .35em; text-transform: uppercase; letter-spacing: .04em;
+  font: 700 max(18px,1.85cqw) "Barlow Condensed",sans-serif;
 }
-.showcase figure {
-  position: relative; margin: 0; overflow: hidden; border: var(--line);
-  background: var(--tint);
+.about h2 { color: #a91a10 }
+.skills .copy { gap: 1.1cqw; padding: 2cqw }
+.skills .copy h1 { font-size: 6cqw }
+.skills section { width: 100%; min-width: 0 }
+.choices { display: grid; grid-template-columns: repeat(4,1fr); gap: .85cqw }
+.choices button {
+  flex-direction: column; gap: .35em; padding: .6em 0; border: 2px solid;
+  background: var(--paper); box-shadow: 2px 3px;
+  font: 700 clamp(14px,1.4cqw,18px)/1.1 "Barlow Condensed",sans-serif;
+  text-transform: none; letter-spacing: 0;
 }
-.showcase img {
-  position: absolute; display: block; width: 100%; mix-blend-mode: multiply;
-  filter: grayscale(1) contrast(1.25);
+.choices svg { font-size: 1.75em }
+.choices button[aria-pressed=true] {
+  background: var(--gold); box-shadow: 3px 3px var(--red); transform: translateY(-2px);
 }
-.showcase .graph { grid-area: graph; --tint: #ffce36 }
-.graph img { width: 218%; left: -58%; transform: translateY(-24%); filter: grayscale(1) brightness(.65) contrast(3.8) }
-.showcase .details { grid-area: details; --tint: #83d6ff }
-.details img,.module img { filter: grayscale(1) invert(1) contrast(1.35) }
-.showcase .roles { grid-area: roles; --tint: #8ce39c }
-.showcase .module { grid-area: module; --tint: #ff879a }
-.module img { width: 363%; left: -100%; transform: translateY(-35%) }
-.showcase .summary { grid-area: summary; --tint: #ffab50 }
-.summary img { width: 63%; left: 18.5%; top: -3% }
-.about .scene p {
-  position: absolute; inset: auto 5% 5%; padding: .8em; border: 3px solid;
-  background: var(--paper); box-shadow: 4px 4px;
+.spotlight {
+  display: grid; grid-template-rows: 56% 44%; border: var(--line);
+  background: radial-gradient(#06194066 1px,transparent 1.5px) 0 0/6px 6px,
+    repeating-conic-gradient(from 0deg at 50% 28%,#1358ad 0 9deg,#0b4488 9deg 18deg);
 }
-.about .copy { gap: 1.15cqw; padding-block: 2cqw }
-.about section { width: 100% }
-.about h2 { margin: 0 0 6px }
-.about ul { display: grid; grid-template-columns: repeat(4,1fr); gap: .7cqw; margin: 0; padding: 0 }
-.about li {
-  display: grid; justify-items: center; gap: 6px; padding: .5em 0;
-  border: 2px solid; box-shadow: 2px 2px; background: var(--paper); font-size: clamp(13px,1.4cqw,19px);
+.emblem {
+  display: grid; place-items: center; position: relative; align-self: center;
+  justify-self: center; width: 21cqw; aspect-ratio: 1; filter: drop-shadow(4px 5px var(--ink));
 }
-.about li svg { font-size: 1.55em }
-@media(max-width: 760px) {
+.emblem::before {
+  content: ""; position: absolute; inset: 0; background: var(--gold);
+  clip-path: polygon(50% 0,59% 19%,80% 5%,77% 26%,99% 22%,85% 43%,100% 54%,81% 62%,94% 85%,71% 79%,67% 100%,50% 85%,31% 99%,30% 78%,5% 85%,17% 62%,0 55%,17% 43%,3% 24%,25% 27%,22% 5%,41% 18%);
+}
+.emblem svg { position: relative; width: 48%; height: 48% }
+.skill-info {
+  margin: 0 2cqw 2cqw; padding: 1.5cqw; background: var(--paper); border: var(--line);
+  box-shadow: 4px 4px; text-align: center; display: grid; align-content: center; gap: 1cqw;
+}
+.skill-info h2 { margin: 0; font: 400 4.6cqw/1 Bangers,sans-serif; letter-spacing: .04em }
+.skill-info p { font: 700 max(16px,1.7cqw)/1.25 "Comic Neue",sans-serif }
+@media (prefers-reduced-motion:no-preference) {
+  .emblem { animation: pop .24s ease-out }
+  @keyframes pop { from { transform: scale(.78) rotate(-10deg) } }
+}
+@media(max-width:760px) {
   .brand { font-size: clamp(17px,5.7vw,28px) }
   .github { gap: 4px; padding: 6px; font-size: 14px }
-  .work { grid-template-columns: 1fr; grid-template-rows: auto 1fr }
-  .showcase { aspect-ratio: 1.14; gap: 1.3cqw; align-self: center; width: 100% }
-  .about .scene { height: max(350px,85cqw) }
-  .about .scene img { object-position: 95% top }
-  .about .copy { gap: 3cqw; padding: 4cqw }
-  .about ul { gap: 2cqw }
-}
-@media(max-width: 410px) {
-  .about li { font-size: 11px; text-align: center; gap: 3px }
+  main > div { scroll-margin-top: 120px }
+  nav a { padding: 7px 2vw; font-size: clamp(15px,4vw,18px) }
+  .work,.about { grid-template-rows: auto 1fr }
+  .showcase { aspect-ratio: 1; width: 100% }
+  .about .scene { height: 86cqw }
+  .skills { grid-template-columns: 48fr 52fr; gap: 2cqw }
+  .skills .copy { gap: 3cqw; padding: 2.5cqw }
+  .skills .copy h1 { font-size: 10cqw }
+  .choices { grid-template-columns: repeat(2,1fr); gap: 2cqw }
+  .choices button { font-size: clamp(12px,3.5cqw,18px); min-height: 44px; padding: .7em .1em }
+  .spotlight { grid-template-rows: 38% 62% }
+  .emblem { width: 43cqw }
+  .skill-info { padding: 2cqw; margin: 0 2cqw 3cqw; gap: 4cqw; border-width: 2px }
+  .skill-info h2 { font-size: 6.8cqw }
+  .skill-info p { font-size: clamp(15px,4.2cqw,22px) }
 }
