@@ -1,32 +1,126 @@
-@import "tailwindcss";
+@import "@fontsource/bangers/latin.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource/comic-neue/latin-700.css";
 
-body {
-  font-family: "Ubuntu", sans-serif;
+:root {
+  --ink: #131218;
+  --paper: #fff7de;
+  --red: #ef3327;
+  --gold: #ffcf21;
+  --line: 4px solid var(--ink);
+  color: var(--ink);
+  background: radial-gradient(#33201220 1px, transparent 1.2px) 0 0/6px 6px #eee6cd;
+  font: 700 18px "Barlow Condensed", sans-serif;
 }
-
-html {
-  scroll-behavior: smooth;
+* { box-sizing: border-box }
+body,h1,p,dl,dd { margin: 0 }
+a,button {
+  color: inherit;
+  text-decoration: none;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  font: inherit;
+  cursor: pointer;
 }
-
-@layer components {
-  .portfolio-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border: 2px solid transparent;
-    border-radius: 9999px;
-    padding: 0.75rem 2rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.25rem;
-    transition: all 300ms;
-    cursor: pointer;
-    font-family: "Ubuntu", sans-serif;
+:focus-visible { outline: 4px solid #166aff; outline-offset: 4px }
+.book {
+  width: min(94%, 1260px, max(960px, 159svh));
+  margin: 3vh auto;
+  background: var(--paper);
+  border: var(--line);
+  padding: 0 clamp(10px,1.4vw,22px);
+  box-shadow: 6px 7px var(--ink);
+}
+header,footer,nav { display: flex; align-items: center; justify-content: space-between }
+header { padding: 16px 0 }
+.brand, h1, .action, button, .issue strong {
+  font: 400 1.5rem/1 Bangers, Impact, sans-serif;
+  letter-spacing: .04em;
+}
+.brand { font-size: clamp(26px,3vw,44px); gap: .1em; transform: rotate(-3deg) }
+.brand svg { color: var(--red); stroke: var(--ink); width: 1.15em; height: 1.15em }
+nav { gap: 1em }
+nav a,.github { padding: 7px 17px; letter-spacing: .06em }
+nav a[aria-current] { background: var(--ink); color: var(--paper); transform: skew(-8deg) }
+nav a:hover { text-decoration: underline; text-underline-offset: 4px }
+.github { border: 2px solid; box-shadow: 3px 3px; }
+.github:hover,button:enabled:hover { background: var(--gold) }
+main { container-type: inline-size; perspective: 1800px; outline: none; touch-action: pan-y pinch-zoom }
+article { min-height: 49cqw; position: relative }
+.cover,.scene,.copy { border: var(--line); overflow: hidden }
+img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.headline { position: absolute; top: 13%; left: 6%; transform: rotate(-6deg) }
+.caption,.action {
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px var(--ink);
+  padding: .35em .85em;
+  background: var(--paper);
+}
+.caption { display: inline-block; font-size: 1.85cqw; text-transform: uppercase; letter-spacing: .09em }
+h1 {
+  font-size: 11.4cqw;
+  color: var(--red);
+  -webkit-text-stroke: .065em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: .045em .055em var(--ink);
+  line-height: .92;
+  margin: .09em 0 .23em;
+}
+h1 span { display: block; color: var(--paper); font-size: .94em }
+.action { background: var(--red); color: white; font-size: max(20px,2.35cqw); padding: .5em .85em }
+.action svg { width: 1.2em; stroke-width: 3 }
+.action:hover { background: var(--ink); box-shadow: 4px 4px var(--red); transform: translateY(-3px) }
+.issue {
+  position: absolute; top: 3%; right: 1.5%; padding: .25em .55em;
+  background: var(--paper); text-align: center; border: 3px solid;
+  text-transform: uppercase; font-size: 1.4cqw; letter-spacing: .09em;
+}
+.issue strong { display: block; font-size: 2.3em }
+footer { padding: 14px 0; text-transform: uppercase; letter-spacing: .12em }
+button { border: 0; background: transparent; padding: 8px; font-size: 1.35rem }
+button:disabled { opacity: .35; cursor: default }
+.spread { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2cqw }
+.scene { position: relative }
+.scene .caption { position: absolute; top: 4%; left: 4%; background: var(--gold); transform: rotate(-3deg) }
+.copy {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  gap: 2cqw; padding: 3cqw;
+  background: radial-gradient(#ed882936 1px,transparent 1.3px) 0 0/5px 5px #fff1c5;
+}
+.copy h1 { font-size: 7.5cqw; transform: rotate(-4deg); margin: 0 0 .12em }
+.copy p,dl { font: 700 max(18px,1.84cqw)/1.28 "Comic Neue", sans-serif }
+.balloon { padding: .7em 1.2em; background: white; border: 3px solid; border-radius: 50%; text-align: center }
+.copy b,dt { font: 700 max(17px,1.65cqw) "Barlow Condensed", sans-serif; text-transform: uppercase }
+dt { color: #aa1915 }
+dd + dt { margin-top: .4em }
+.about img { object-position: 96% center }
+@media (prefers-reduced-motion:no-preference) {
+  main[data-direction] article { animation: flip .46s ease-out; transform-origin: left }
+  main[data-direction=back] article { transform-origin: right; --angle: 72deg }
+  @keyframes flip {
+    from { transform: rotateY(var(--angle,-72deg)); filter: brightness(.52) }
+    to { transform: rotateY(0); filter: brightness(1) }
   }
-
-  .portfolio-button:focus-visible {
-    outline: 2px solid var(--color-yellow-400);
-    outline-offset: 4px;
-  }
+}
+@media(max-width:760px) {
+  header { flex-wrap: wrap; gap: 14px; padding: 12px 0 }
+  nav { order: 3; width: 100%; gap: 0 }
+  .github { font-size: 16px; padding: 6px 10px }
+  .book { margin: 12px auto; box-shadow: 3px 4px }
+  .cover { height: max(440px,144cqw) }
+  .cover img { object-position: 87% top }
+  .headline { top: auto; bottom: 6%; left: 5% }
+  .headline h1 { font-size: 18cqw }
+  .issue { font-size: 14px; right: auto; left: 4% }
+  .caption { font-size: 15px }
+  .spread { grid-template-columns: 1fr; gap: 10px }
+  .scene { height: 65cqw }
+  .about img { object-position: 100% 10% }
+  .copy { padding: 6cqw; gap: 5cqw }
+  .copy h1 { font-size: 14cqw }
+  footer { font-size: 14px; padding: 7px 0 }
+  button { font-size: 19px; padding: 8px 0 }
 }

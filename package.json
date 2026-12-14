@@ -10,6 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/comic-neue": "^5.3.1",
     "@tailwindcss/vite": "^4.3.3",
     "framer-motion": "^14.5.0",
     "lucide-react": "^1.61.0",
