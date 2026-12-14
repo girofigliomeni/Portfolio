@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Zap } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import cover from "./assets/cover.webp";
+import overview from "./assets/overview.webp";
+import details from "./assets/details.webp";
+import roles from "./assets/roles.webp";
+import summary from "./assets/summary.webp";
 import mapImage from "./assets/map.webp";
 import { FaJs, FaReact, FaNodeJs, FaGitAlt, FaFigma, FaWordpress } from "react-icons/fa";
 import { SiFlutter, SiTailwindcss, SiSupabase, SiFirebase, SiVercel } from "react-icons/si";
@@ -31,10 +35,11 @@ function Work() {
   return (
     <article className="spread work">
       <div className="showcase">
-        <figure className="app-window">
-          <figcaption><span aria-hidden="true" />What Breaks</figcaption>
-          <img src={mapImage} alt="What Breaks showing dependencies for the expanded components folder" />
-        </figure>
+        <figure className="graph"><img src={overview} alt="Dependency graph connecting the app, components and library modules" /></figure>
+        <figure className="details"><img src={details} alt="Dependencies of the selected dependency-map.tsx file" /></figure>
+        <figure className="roles"><img src={roles} alt="Files grouped by role" /></figure>
+        <figure className="module"><img src={mapImage} alt="Expanded components folder" /></figure>
+        <figure className="summary"><img src={summary} alt="Repository summary for What Breaks" /></figure>
       </div>
       <div className="copy">
         <h1>What Breaks</h1>
@@ -89,19 +94,6 @@ export default function App() {
 
   const Previous = flip && pages[flip.from].render;
 
-  // Keep the footer attached to the book when mobile pages differ in height.
-  useLayoutEffect(() => {
-    if (!flip) return;
-    const book = reader.current;
-    const height = book.firstElementChild.offsetHeight;
-    const animation = book.animate(
-      [{ height: flip.height + "px" }, { height: height + "px" }],
-      { duration: 630, easing: "cubic-bezier(.38,0,.62,1)" },
-    );
-    animation.onfinish = () => setFlip(null);
-    return () => animation.cancel();
-  }, [flip]);
-
   const turn = useCallback((step) => {
     const destination = pages[index + step];
     if (destination) location.hash = destination.id;
@@ -112,7 +104,7 @@ export default function App() {
       const next = currentPage();
       if (next === index) return;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setFlip(reduce ? null : { from: index, height: reader.current.offsetHeight });
+      setFlip(reduce ? null : { from: index });
       setIndex(next);
       window.scrollTo(0, 0);
       reader.current.focus({ preventScroll: true });
@@ -144,7 +136,7 @@ export default function App() {
   return (
     <div className="book">
       <header>
-        <a href="#home" className="brand"><Zap fill="currentColor" /> Giro Figliomeni</a>
+        <a href="#home" className="brand"><Zap fill="currentColor" /> Giro.</a>
         <nav aria-label="Contents">
           {pages.map(({ id, title }, i) => (
             <a key={id} href={"#" + id} aria-current={index === i ? "page" : undefined}>{title}</a>
@@ -155,12 +147,18 @@ export default function App() {
       <main ref={reader} tabIndex={-1} aria-label={pages[index].title}
         onTouchStart={e => { start.current = e.touches.length === 1 ? e.touches[0] : null; }}
         onTouchEnd={onSwipe}>
-        <Page key={index} />
+        {pages.map(({ id, render: Content }, i) => (
+          <div key={id} className="sheet" inert={i !== index}>
+            <Content />
+          </div>
+        ))}
         {flip && (
           <div key={index + "-turn"} inert className={index > flip.from ? "turn" : "turn reverse"}>
             <div className="stationary"><Previous /></div>
             <div className="leaf front"><Previous /></div>
-            <div className="leaf back"><Page /></div>
+            <div className="leaf back" onAnimationEnd={event => {
+              if (event.animationName === "turn-sheet") setFlip(null);
+            }}><Page /></div>
           </div>
         )}
       </main>
