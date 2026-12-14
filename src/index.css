@@ -49,7 +49,7 @@ nav a:hover { text-decoration: underline; text-underline-offset: 4px }
 .github { border: 2px solid; box-shadow: 3px 3px; }
 .github:hover,button:enabled:hover { background: var(--gold) }
 header { position: sticky; top: 0; z-index: 2; background: var(--paper) }
-main { container-type: inline-size; display: grid; row-gap: clamp(40px,5vw,80px) }
+main { container-type: inline-size; display: grid; row-gap: clamp(240px,40svh,600px) }
 main > div { scroll-margin-top: 96px; min-width: 0 }
 footer { justify-content: center }
 @media (prefers-reduced-motion:no-preference) {
