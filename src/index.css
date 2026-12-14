@@ -180,3 +180,22 @@ button { border: 0; background: transparent; padding: 8px; font-size: 1.35rem }
   .skill-info h2 { font-size: 6.8cqw }
   .skill-info p { font-size: clamp(15px,4.2cqw,22px) }
 }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="waiting"]:not(:focus-within) { opacity: 0 }
+  [data-reveal="visible"] {
+    animation: panel-in 460ms cubic-bezier(.22,.78,.25,1) both;
+  }
+  .spread > :nth-child(2)[data-reveal="visible"] { animation-delay: 85ms }
+  .skills .choices[data-reveal="visible"] {
+    animation-duration: 340ms;
+    animation-delay: 90ms;
+  }
+  .skills section:nth-of-type(2) .choices { animation-delay: 155ms }
+  .skills section:nth-of-type(3) .choices { animation-delay: 220ms }
+  @keyframes panel-in {
+    0% { opacity: 0; transform: translateY(24px) scale(.95) }
+    70% { opacity: 1; transform: translateY(-2px) scale(1.006) }
+    100% { opacity: 1; transform: none }
+  }
+}

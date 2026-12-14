@@ -33,7 +33,7 @@ function Work() {
   return (
     <article className="spread work">
       <div className="showcase">
-        <img src={work} alt="What Breaks illustrated in four panels. A developer follows the dependency map into a folder and finds a missing import." />
+        <img loading="lazy" decoding="async" src={work} alt="What Breaks illustrated in four panels. A developer follows the dependency map into a folder and finds a missing import." />
       </div>
       <div className="copy">
         <h1>What Breaks</h1>
@@ -49,7 +49,7 @@ function About() {
   return (
     <article className="spread about">
       <div className="scene">
-        <img src={graduation} alt="A graduation cap, diploma and laptop overlooking a lakeside campus" />
+        <img loading="lazy" decoding="async" src={graduation} alt="A graduation cap, diploma and laptop overlooking a lakeside campus" />
       </div>
       <div className="copy">
         <h1>About me</h1>
@@ -59,7 +59,7 @@ function About() {
         </section>
         <section>
           <h2>What I’m building</h2>
-          <p>I’m working on What Breaks, a tool that helps developers see which files depend on each other before they change their code.</p>
+          <p>I’m building web apps and developer tools, exploring everything from how an interface feels to how the systems behind it work.</p>
         </section>
         <a className="action" href="#skills">My skills <ArrowDown /></a>
       </div>
@@ -119,7 +119,32 @@ function Skills({ selection, onSelect }) {
   );
 }
 
+function useScrollReveals() {
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+
+    // Keep each panel’s space in the document so reveals never move anchor targets.
+    const panels = document.querySelectorAll(".spread > *, .skills .choices");
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting, intersectionRatio } of entries) {
+        if (intersectionRatio >= 0.12) target.dataset.reveal = "visible";
+        else if (!isIntersecting) target.dataset.reveal = "waiting";
+      }
+    }, { threshold: [0, 0.12] });
+
+    panels.forEach(panel => {
+      panel.dataset.reveal = "waiting";
+      observer.observe(panel);
+    });
+    return () => {
+      observer.disconnect();
+      panels.forEach(panel => delete panel.dataset.reveal);
+    };
+  }, []);
+}
+
 export default function App() {
+  useScrollReveals();
   const [active, setActive] = useState("home");
   const [selection, onSelect] = useState(["Frontend", 1]);
 
