@@ -7,14 +7,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import soon from "../assets/soon.png";
-import { motion, scale, useInView } from "framer-motion";
-import {
-  FaExternalLinkAlt,
-  FaExternalLinkSquareAlt,
-  FaGithub,
-  FaGithubAlt,
-  FaLink,
-} from "react-icons/fa";
+import whatBreaks from "../assets/what-breaks.svg";
+import { motion, useInView } from "framer-motion";
+import { FaExternalLinkAlt, FaGithub } from "react-icons/fa";
 
 const PROJECTS = [
   {
@@ -50,12 +45,15 @@ const PROJECTS = [
   },
   {
     id: 4,
-    title: "Coming Soon...",
-    desc: "More projects are in the works.",
-    image: soon,
-    technologies: [""],
+    title: "What Breaks",
+    desc: "An interactive dependency map for public JavaScript and TypeScript repositories. It traces imports and shows which ones couldn't be resolved.",
+    image: whatBreaks,
+    technologies: ["TypeScript", "Next.js", "React Flow"],
+    repoUrl: "https://github.com/girofigliomeni/WhatBreaks",
   },
 ];
+
+const projectLinkClass = "p-2 bg-zinc-900/80 backdrop-blur-sm rounded-full hover:bg-yellow-400 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400 transition-all duration-300";
 
 const getItemsPerPages = () => {
   if (typeof window === "undefined") return 3;
@@ -249,28 +247,23 @@ const Projects = () => {
                     opacity-60"
                     ></div>
                     <div className="absolute top-3 right-3 flex gap-2">
-                      <a
-                        href="#"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 bg-zinc-900/80 backdrop-blur-sm
-                        rounded-full hover:bg-yellow-400
-                        hover:text-zinc-950 transition-all duration-300"
-                        onPointerDown={(e) => e.stopPropagation()}
-                      >
-                        <FaGithub className="w-4 h-4" />
-                      </a>
-                      <a
-                        href="#"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 bg-zinc-900/80 backdrop-blur-sm
-                        rounded-full hover:bg-yellow-400
-                        hover:text-zinc-950 transition-all duration-300"
-                        onPointerDown={(e) => e.stopPropagation()}
-                      >
-                        <FaExternalLinkAlt className="w-4 h-4" />
-                      </a>
+                      {[
+                        { url: project.repoUrl, label: `View ${project.title} source on GitHub`, Icon: FaGithub },
+                        { url: project.demoUrl, label: `Open ${project.title} demo`, Icon: FaExternalLinkAlt },
+                      ].map(({ url, label, Icon }) => url && (
+                        <a
+                          key={label}
+                          href={url}
+                          aria-label={label}
+                          tabIndex={index >= currentIndex && index < currentIndex + itemsPerPage ? undefined : -1}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={projectLinkClass}
+                          onPointerDown={(e) => e.stopPropagation()}
+                        >
+                          <Icon className="w-4 h-4" aria-hidden="true" />
+                        </a>
+                      ))}
                     </div>
                   </div>
                   <div className="p-4 sm:p-5">
