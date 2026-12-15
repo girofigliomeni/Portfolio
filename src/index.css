@@ -277,3 +277,30 @@ button { border: 0; background: transparent; padding: 8px; font-size: 1.35rem }
   .copy p { font-size: 15px }
   .work h1,.about h1 { font-size: 30px }
 }
+
+.lab .copy h1 { font-size: 6.4cqw }
+.lab-demo {
+  border: var(--line); display: grid; align-content: center;
+  padding: 2.4cqw; gap: 2cqw;
+  background: radial-gradient(#06194066 1px,transparent 1.4px) 0 0/6px 6px #1358ad;
+}
+.lab-demo > svg {
+  justify-self: center; width: 12cqw; height: 12cqw;
+  color: var(--gold); filter: drop-shadow(4px 4px var(--ink));
+}
+.lab-roles { display: flex; gap: 1cqw }
+.lab-roles button,.lab-results {
+  border: 3px solid; background: var(--paper); box-shadow: 3px 3px;
+}
+.lab-roles button { flex: 1; padding: 8px 2px; font-size: 2.2cqw }
+.lab-roles button[aria-pressed=true] { background: var(--gold); transform: translateY(-2px) }
+.lab-roles button:focus-visible { outline-color: white }
+.lab-results { padding: 1em; font: 700 max(16px,1.7cqw)/1.25 "Comic Neue",sans-serif; min-height: 8em }
+.lab-results strong { display: block; font: 400 1.5em Bangers,sans-serif; margin-bottom: .2em }
+@media(max-width:760px) {
+  .lab .copy h1 { font-size: min(9.4cqw,46px) }
+  .lab-demo { padding: 3cqw; gap: 3cqw }
+  .lab-demo > svg { width: 16cqw; height: 16cqw }
+  .lab-roles button { font-size: min(5cqw,24px); min-height: 40px }
+  .lab-results { padding: .6em; min-height: 7em }
+}

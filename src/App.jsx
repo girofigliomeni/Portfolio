@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, Zap } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Zap, BrickWall, Network, Wifi } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import cover from "./assets/cover.webp";
 import map from "./assets/map.webp";
@@ -13,6 +13,7 @@ const github = "https://github.com/girofigliomeni";
 const pages = [
   { id: "home", title: "Cover", render: Cover },
   { id: "projects", title: "Work", render: Work },
+  { id: "network-lab", parent: "projects", render: NetworkLab },
   { id: "about", title: "About", render: About },
   { id: "skills", title: "Skills", render: Skills },
 ];
@@ -44,6 +45,38 @@ function Work() {
         <p>I built What Breaks to trace imports in public JavaScript and TypeScript repositories. Explore the interactive dependency map to see how files connect and spot imports that couldn’t be resolved.</p>
         <b>TypeScript · Next.js · React Flow</b>
         <a className="action" href={github + "/WhatBreaks"}>View on GitHub <ArrowUpRight /></a>
+      </div>
+    </article>
+  );
+}
+
+const networkTopics = [
+  [Network, "Switching", "A switch connects devices on a local network and forwards frames to the right port."],
+  [Wifi, "Wireless", "An access point connects wireless devices to a wired network."],
+  [BrickWall, "Firewalls", "A firewall checks traffic against rules to decide which connections to allow."],
+];
+
+function NetworkLab() {
+  const [topic, setTopic] = useState(0);
+  const [Icon, name, explanation] = networkTopics[topic];
+  return (
+    <article className="spread work lab" aria-label="Enterprise Network Lab">
+      <div className="lab-demo">
+        <Icon aria-hidden="true" />
+        <div className="lab-roles" role="group" aria-label="Explore networking concepts">
+          {networkTopics.map(([, label], i) => (
+            <button key={label} aria-pressed={topic === i} onClick={() => setTopic(i)}>{label}</button>
+          ))}
+        </div>
+        <div className="lab-results" aria-live="polite" aria-atomic="true">
+          <strong>{name}</strong>
+          <p>{explanation}</p>
+        </div>
+      </div>
+      <div className="copy">
+        <h1>Enterprise Network Lab</h1>
+        <p>My hands-on networking project. I use the lab to explore how devices communicate and practice troubleshooting connections.</p>
+        <p>Select a topic to see what each part of a network does.</p>
       </div>
     </article>
   );
@@ -159,7 +192,8 @@ export default function App() {
         section.getBoundingClientRect().top <= Math.min(240, window.innerHeight * 0.45)
       ).at(-1);
       const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      setActive(atEnd ? sections.at(-1).id : current?.id ?? "home");
+      const id = atEnd ? sections.at(-1).id : current?.id ?? "home";
+      setActive(pages.find(page => page.id === id)?.parent ?? id);
     }
     const target = sections.find(section => "#" + section.id === location.hash);
     let mounted = true;
@@ -184,7 +218,7 @@ export default function App() {
       <header>
         <a href="#home" className="brand"><Zap fill="currentColor" /> Giro.</a>
         <nav aria-label="Contents">
-          {pages.map(({ id, title }) => (
+          {pages.filter(page => !page.parent).map(({ id, title }) => (
             <a key={id} href={"#" + id} aria-current={active === id ? "location" : undefined}>{title}</a>
           ))}
         </nav>
