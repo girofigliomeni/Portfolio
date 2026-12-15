@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, Zap, BrickWall, Network, Wifi } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Zap, BrickWall, Network, Wifi, CheckCircle, Lock, FolderTree, FileCode, ChartColumn } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import cover from "./assets/cover.webp";
 import map from "./assets/map.webp";
@@ -32,17 +32,55 @@ function Cover() {
   );
 }
 
-function Work() {
+const features = [
+  [FolderTree, "Map", "Dependency map", "I built What Breaks to trace imports in public JavaScript and TypeScript repositories. Expand a folder to see which files connect to other modules.", map],
+  [ChartColumn, "Summary", "Repository summary", "Start with the framework, file count and routes. The summary also flags unresolved imports and lists the files other parts of the project depend on most.", summary],
+  [FileCode, "Details", "File details", "Select a file to see what it imports and which files import it. Follow those connections to find the code you may need to update after a change.", details],
+];
+
+function ProjectChoices({ items, selected, onSelect, label, showType }) {
   return (
-    <article className="spread work">
-      <div className="showcase">
-        <img className="map" loading="lazy" src={map} alt="What Breaks dependency map with the components folder expanded" />
-        <img loading="lazy" src={summary} alt="Repository summary for What Breaks" />
-        <img loading="lazy" src={details} alt="File details for dependency-map.tsx" />
+    <ol aria-label={label}>
+      {items.map(([Icon, name, type], i) => (
+        <li key={name}>
+          <button aria-pressed={i === selected} onClick={() => onSelect(i)}>
+            <Icon aria-hidden="true" />
+            <strong>{name}</strong>
+            {showType && <span>{type}</span>}
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function ProjectDescription({ items, selected, showName }) {
+  return (
+    <section aria-live="polite" aria-atomic="true">
+      {items.map(([, name, type, text], i) => (
+        <div key={name} aria-hidden={selected !== i}>
+          <b>{showName ? name + " · " + type : type}</b>
+          <p>{text}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Work() {
+  const [selected, setSelected] = useState(0);
+  const [, name, type, , image] = features[selected];
+  return (
+    <article className="spread work project" aria-label="What Breaks">
+      <div className="lab-demo">
+        <ProjectChoices items={features} selected={selected} onSelect={setSelected} label="What Breaks features" />
+        <div className="app-shot" key={name} tabIndex={selected ? 0 : -1} role="region" aria-label={type}>
+          <img loading="lazy" className={selected ? "panel-shot" : "map-shot"} src={image} alt={"What Breaks " + type.toLowerCase()} />
+        </div>
       </div>
       <div className="copy">
         <h1>What Breaks</h1>
-        <p>I built What Breaks to trace imports in public JavaScript and TypeScript repositories. Explore the interactive dependency map to see how files connect and spot imports that couldn’t be resolved.</p>
+        <ProjectDescription items={features} selected={selected} />
         <b>TypeScript · Next.js · React Flow</b>
         <a className="action" href={github + "/WhatBreaks"}>View on GitHub <ArrowUpRight /></a>
       </div>
@@ -50,33 +88,38 @@ function Work() {
   );
 }
 
-const networkTopics = [
-  [Wifi, "Access point", "A laptop sends a request over Wi-Fi. The access point bridges that wireless connection to Ethernet so the request can reach the switch."],
-  [Network, "Switch", "The switch learns which devices are on each port. For an internet request, it forwards the frame to the port connected to the gateway."],
-  [BrickWall, "Firewall", "The firewall checks the destination and service against its rules. If it allows the request, it tracks the connection so the reply can return to the laptop."],
+const equipment = [
+  [BrickWall, "FortiGate 100F", "Firewall", "The FortiGate routes traffic between VLANs and out through the MiFi hotspot. Its rules control which networks can reach each other."],
+  [Network, "HP 2920", "Switch", "The switch carries both VLANs between the firewall and access point. It tags management traffic and leaves regular traffic untagged."],
+  [Wifi, "FortiAP 231G", "Access point", "The access point broadcasts one Wi-Fi name. The password a device uses determines whether it joins the regular or management VLAN."],
 ];
 
 function NetworkLab() {
-  const [topic, setTopic] = useState(0);
-  const [Icon, name, explanation] = networkTopics[topic];
+  const [selected, setSelected] = useState(0);
+  const [admin, setAdmin] = useState(false);
+  const Status = admin ? CheckCircle : Lock;
   return (
     <article className="spread work lab" aria-label="Enterprise Network Lab">
       <div className="lab-demo">
-        <Icon aria-hidden="true" />
-        <div className="lab-roles" role="group" aria-label="Follow a web request">
-          {networkTopics.map(([, label], i) => (
-            <button key={label} aria-pressed={topic === i} onClick={() => setTopic(i)}>{label}</button>
-          ))}
+        <h2>One Wi-Fi network, two roles</h2>
+        <ProjectChoices items={equipment} selected={selected} onSelect={setSelected} label="Lab equipment" showType />
+        <div className="lab-roles" role="group" aria-label="Choose a Wi-Fi role">
+          <button aria-pressed={!admin} onClick={() => setAdmin(false)}>Regular</button>
+          <button aria-pressed={admin} onClick={() => setAdmin(true)}>Admin</button>
         </div>
         <div className="lab-results" aria-live="polite" aria-atomic="true">
-          <strong>{name}</strong>
-          <p>{explanation}</p>
+          {["Firewall management", "Switch management"].map(label => (
+            <div key={label}>
+              {label}
+              <strong><Status aria-hidden="true" />{admin ? "Allowed" : "Blocked"}</strong>
+            </div>
+          ))}
         </div>
       </div>
       <div className="copy">
         <h1>Enterprise Network Lab</h1>
-        <p>I built this lab to trace traffic when a laptop connects to Wi-Fi but can’t load a website.</p>
-        <p>Select each device to follow a web request through the network.</p>
+        <ProjectDescription showName items={equipment} selected={selected} />
+        <p>Select a device or compare access by role.</p>
       </div>
     </article>
   );
