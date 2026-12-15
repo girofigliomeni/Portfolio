@@ -28,14 +28,17 @@ a,button {
 :focus-visible { outline: 4px solid #166aff; outline-offset: 4px }
 .book {
   width: min(94%, 1260px, max(960px, 159svh));
-  margin: 3vh auto;
+  --edge: min(3svh, 28px);
+  --header: clamp(74px, 9svh, 86px);
+  --inset: calc(var(--edge) + 4px + var(--header));
+  margin: var(--edge) auto;
   background: var(--paper);
   border: var(--line);
   padding: 0 clamp(10px,1.4vw,22px);
   box-shadow: 6px 7px var(--ink);
 }
 header,footer,nav { display: flex; align-items: center; justify-content: space-between }
-header { padding: 16px 0 }
+header { height: var(--header) }
 .brand, h1, .action, button, .issue strong {
   font: 400 1.5rem/1 Bangers, Impact, sans-serif;
   letter-spacing: .04em;
@@ -51,7 +54,19 @@ nav a:hover { text-decoration: underline; text-underline-offset: 4px }
 header { position: sticky; top: 0; z-index: 2; background: var(--paper) }
 main { container-type: inline-size; display: grid; row-gap: clamp(240px,40svh,600px) }
 main > div { scroll-margin-top: 96px; min-width: 0 }
-footer { justify-content: center }
+/* Mirror the cover’s top inset at the bottom of the last section. */
+#home { scroll-margin-top: var(--inset) }
+.cover {
+  height: calc(100svh - 2 * var(--inset));
+  min-height: max(330px, 43cqw);
+}
+.cover img { object-position: 73% top }
+#skills {
+  min-height: calc(100svh - 2 * var(--inset));
+  display: grid;
+  scroll-margin-top: var(--inset);
+}
+footer { justify-content: center; height: var(--header) }
 @media (prefers-reduced-motion:no-preference) {
   html { scroll-behavior: smooth }
 }
@@ -85,7 +100,7 @@ h1 span { display: block; color: var(--paper); font-size: .94em }
   text-transform: uppercase; font-size: 1.4cqw; letter-spacing: .09em;
 }
 .issue strong { display: block; font-size: 2.3em }
-footer { padding: 14px 0; text-transform: uppercase; letter-spacing: .12em }
+footer { text-transform: uppercase; letter-spacing: .12em }
 button { border: 0; background: transparent; padding: 8px; font-size: 1.35rem }
 .spread { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2cqw }
 .scene { position: relative }
@@ -97,15 +112,18 @@ button { border: 0; background: transparent; padding: 8px; font-size: 1.35rem }
 .copy h1 { font-size: 7.5cqw; transform: rotate(-4deg); margin: 0 0 .12em }
 .copy p { font: 700 max(18px,1.84cqw)/1.28 "Comic Neue", sans-serif }
 .copy b { font: 700 max(17px,1.65cqw) "Barlow Condensed", sans-serif; text-transform: uppercase }
+@media(min-width:761px) {
+  .cover .headline { top: 50%; transform: translateY(-50%) rotate(-6deg) }
+}
 @media(max-width:760px) {
   header { flex-wrap: wrap; gap: 14px; padding: 12px 0 }
   nav { order: 3; width: 100%; gap: 0 }
   .github { font-size: 16px; padding: 6px 10px }
-  .book { margin: 12px auto; box-shadow: 3px 4px }
-  .cover { min-height: max(440px,144cqw) }
-  .cover img { object-position: 87% top }
+  .book { --edge: 12px; --header: 104px; box-shadow: 3px 4px }
+  .cover { min-height: 320px }
+  .cover img { object-position: 81% top }
   .headline { top: auto; bottom: 6%; left: 5% }
-  .headline h1 { font-size: 18cqw }
+  .headline h1 { font-size: min(18cqw, 11svh) }
   .issue { font-size: 14px; right: auto; left: 4% }
   .caption { font-size: 15px }
   .spread { grid-template-columns: 1fr; gap: 10px }
@@ -170,15 +188,15 @@ button { border: 0; background: transparent; padding: 8px; font-size: 1.35rem }
   .showcase { aspect-ratio: 1; width: 100% }
   .about .scene { height: 86cqw }
   .skills { grid-template-columns: 48fr 52fr; gap: 2cqw }
-  .skills .copy { gap: 3cqw; padding: 2.5cqw }
+  .skills .copy { gap: min(3cqw,1.5svh); padding: 2cqw }
   .skills .copy h1 { font-size: 10cqw }
-  .choices { grid-template-columns: repeat(2,1fr); gap: 2cqw }
-  .choices button { font-size: clamp(12px,3.5cqw,18px); min-height: 44px; padding: .7em .1em }
+  .choices { grid-template-columns: repeat(2,1fr); gap: min(2cqw,1svh) }
+  .choices button { font-size: clamp(12px,min(3.5cqw,1.9svh),18px); min-height: 44px; padding: .42em .1em }
   .spotlight { grid-template-rows: 38% 62% }
-  .emblem { width: 43cqw }
+  .emblem { width: min(43cqw,24svh) }
   .skill-info { padding: 2cqw; margin: 0 2cqw 3cqw; gap: 4cqw; border-width: 2px }
   .skill-info h2 { font-size: 6.8cqw }
-  .skill-info p { font-size: clamp(15px,4.2cqw,22px) }
+  .skill-info p { font-size: clamp(15px,min(4.2cqw,2.4svh),22px) }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -198,4 +216,35 @@ button { border: 0; background: transparent; padding: 8px; font-size: 1.35rem }
     70% { opacity: 1; transform: translateY(-2px) scale(1.006) }
     100% { opacity: 1; transform: none }
   }
+}
+
+.skills { min-height: 0 }
+@media (max-width:760px) and (max-height:700px) {
+  .book { --header: 84px; --edge: 8px }
+  header { gap: 6px; padding: 4px 0 }
+  .skills .copy h2 { font-size: 15px; margin-bottom: 3px }
+  .choices button { padding: 2px 0; gap: 2px }
+  .choices svg { font-size: 16px }
+  .skill-info p { font-size: 14px }
+  .spotlight { grid-template-rows: 32% 68% }
+}
+@media (max-width:760px) and (max-height:900px) {
+  .skills .copy { gap: 8px; padding-block: 8px }
+  .skills .copy h1 { font-size: min(10cqw,40px) }
+  .skills .copy h2 { font-size: 16px; margin-bottom: 4px }
+  .choices button { padding-block: 3px }
+}
+@media (max-width:760px) and (max-height:640px) {
+  .book { --header: 54px }
+  .headline { bottom: 3% }
+  .headline h1 { font-size: min(16cqw,9svh) }
+  header { flex-wrap: nowrap }
+  .brand { font-size: 17px }
+  .brand svg,.github svg:last-child { display: none }
+  .github { font-size: 0; padding: 4px }
+  .github svg { font-size: 18px }
+  nav { order: 0; width: auto; flex: 1 }
+  nav a { font-size: 14px; padding: 6px 3px }
+  .skills .copy { gap: 5px }
+  .choices button { padding-block: 2px }
 }
