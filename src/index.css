@@ -331,23 +331,25 @@ button { border: 0; background: transparent; padding: 8px; font-size: 1.35rem }
 .work .copy section div { grid-area: 1 / 1 }
 .work .copy section [aria-hidden=true] { visibility: hidden }
 .project .lab-demo {
-  grid-template-rows: auto minmax(0,1fr);
-  min-width: 0; min-height: 0; gap: 1.2cqw; padding: 1.5cqw;
+  grid-template-rows: auto minmax(0,30cqw);
+  min-width: 0; min-height: 0; gap: 1.5cqw; padding: 1.5cqw;
 }
 .project .lab-demo li svg { width: 3cqw; height: 3cqw }
 .app-shot {
-  contain: size;
-  border: 3px solid var(--ink);
-  background: #18191b;
-  overflow: auto;
-  box-shadow: 3px 3px var(--ink);
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
 }
-.app-shot:focus-visible { outline-color: white }
-.app-shot img { display: block; width: 100%; margin: auto }
-.map-shot { height: 100%; object-fit: contain }
-.panel-shot { max-width: 380px }
+.app-shot img {
+  display: block;
+  width: min(100cqw, 150cqh);
+  height: auto;
+  outline: 3px solid var(--ink);
+  box-shadow: 5px 5px var(--ink);
+}
 @media(max-width:760px) {
-  .project .lab-demo { padding: 2cqw; gap: 2cqw }
+  .project .lab-demo { grid-template-rows: auto minmax(0,60cqw); padding: 10px; gap: 12px }
   .project .lab-demo li svg { width: 5cqw; height: 5cqw; margin: 0 }
   .project .lab-demo li button { min-height: 40px }
   .project .copy { gap: 8px; padding: 10px }

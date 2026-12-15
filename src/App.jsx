@@ -33,9 +33,9 @@ function Cover() {
 }
 
 const features = [
-  [FolderTree, "Map", "Dependency map", "I built What Breaks to trace imports in public JavaScript and TypeScript repositories. Expand a folder to see which files connect to other modules.", map],
-  [ChartColumn, "Summary", "Repository summary", "Start with the framework, file count and routes. The summary also flags unresolved imports and lists the files other parts of the project depend on most.", summary],
-  [FileCode, "Details", "File details", "Select a file to see what it imports and which files import it. Follow those connections to find the code you may need to update after a change.", details],
+  [FolderTree, "Map", "Dependency map", "I built What Breaks to trace imports in public JavaScript and TypeScript repositories. Expand a folder to see which files connect to other modules.", map, "The app folder connects to lib, ui and utils."],
+  [ChartColumn, "Summary", "Repository summary", "Start with the framework, file count and routes. The summary also flags unresolved imports and lists the files other parts of the project depend on most.", summary, "Illustrated summary of files, modules and imports."],
+  [FileCode, "Details", "File details", "Select a file to see what it imports and which files import it. Follow those connections to find the code you may need to update after a change.", details, "A magnifying glass highlights a code file and its incoming and outgoing connections."],
 ];
 
 function ProjectChoices({ items, selected, onSelect, label, showType }) {
@@ -69,13 +69,13 @@ function ProjectDescription({ items, selected, showName }) {
 
 function Work() {
   const [selected, setSelected] = useState(0);
-  const [, name, type, , image] = features[selected];
+  const [, , , , image, alt] = features[selected];
   return (
     <article className="spread work project" aria-label="What Breaks">
       <div className="lab-demo">
         <ProjectChoices items={features} selected={selected} onSelect={setSelected} label="What Breaks features" />
-        <div className="app-shot" key={name} tabIndex={selected ? 0 : -1} role="region" aria-label={type}>
-          <img loading="lazy" className={selected ? "panel-shot" : "map-shot"} src={image} alt={"What Breaks " + type.toLowerCase()} />
+        <div className="app-shot">
+          <img loading="lazy" src={image} alt={alt} width="1536" height="1024" />
         </div>
       </div>
       <div className="copy">
