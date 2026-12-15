@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUpRight, Zap } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import cover from "./assets/cover.webp";
-import work from "./assets/work.webp";
+import map from "./assets/map.webp";
+import summary from "./assets/summary.webp";
+import details from "./assets/details.webp";
 import graduation from "./assets/graduation.webp";
 import { FaJs, FaReact, FaNodeJs, FaGitAlt, FaFigma, FaWordpress } from "react-icons/fa";
 import { SiFlutter, SiTailwindcss, SiSupabase, SiFirebase, SiVercel } from "react-icons/si";
@@ -33,7 +35,9 @@ function Work() {
   return (
     <article className="spread work">
       <div className="showcase">
-        <img loading="lazy" decoding="async" src={work} alt="What Breaks illustrated in four panels. A developer follows the dependency map into a folder and finds a missing import." />
+        <img className="map" loading="lazy" src={map} alt="What Breaks dependency map with the components folder expanded" />
+        <img loading="lazy" src={summary} alt="Repository summary for What Breaks" />
+        <img loading="lazy" src={details} alt="File details for dependency-map.tsx" />
       </div>
       <div className="copy">
         <h1>What Breaks</h1>
