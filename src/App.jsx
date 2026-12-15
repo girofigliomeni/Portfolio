@@ -51,9 +51,9 @@ function Work() {
 }
 
 const networkTopics = [
-  [Network, "Switching", "A switch connects devices on a local network and forwards frames to the right port."],
-  [Wifi, "Wireless", "An access point connects wireless devices to a wired network."],
-  [BrickWall, "Firewalls", "A firewall checks traffic against rules to decide which connections to allow."],
+  [Wifi, "Access point", "A laptop sends a request over Wi-Fi. The access point bridges that wireless connection to Ethernet so the request can reach the switch."],
+  [Network, "Switch", "The switch learns which devices are on each port. For an internet request, it forwards the frame to the port connected to the gateway."],
+  [BrickWall, "Firewall", "The firewall checks the destination and service against its rules. If it allows the request, it tracks the connection so the reply can return to the laptop."],
 ];
 
 function NetworkLab() {
@@ -63,7 +63,7 @@ function NetworkLab() {
     <article className="spread work lab" aria-label="Enterprise Network Lab">
       <div className="lab-demo">
         <Icon aria-hidden="true" />
-        <div className="lab-roles" role="group" aria-label="Explore networking concepts">
+        <div className="lab-roles" role="group" aria-label="Follow a web request">
           {networkTopics.map(([, label], i) => (
             <button key={label} aria-pressed={topic === i} onClick={() => setTopic(i)}>{label}</button>
           ))}
@@ -75,8 +75,8 @@ function NetworkLab() {
       </div>
       <div className="copy">
         <h1>Enterprise Network Lab</h1>
-        <p>My hands-on networking project. I use the lab to explore how devices communicate and practice troubleshooting connections.</p>
-        <p>Select a topic to see what each part of a network does.</p>
+        <p>I built this lab to trace traffic when a laptop connects to Wi-Fi but can’t load a website.</p>
+        <p>Select each device to follow a web request through the network.</p>
       </div>
     </article>
   );
