@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, Zap, BrickWall, Network, Wifi, CheckCircle, Lock, FolderTree, FileCode, ChartColumn } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Zap, BrickWall, Network, Wifi, CheckCircle, Lock, FolderTree, FileCode, ChartColumn } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import cover from "./assets/cover.webp";
 import map from "./assets/map.webp";
@@ -13,7 +13,7 @@ const github = "https://github.com/girofigliomeni";
 const pages = [
   { id: "home", title: "Cover", render: Cover },
   { id: "projects", title: "Work", render: Work },
-  { id: "network-lab", parent: "projects", render: NetworkLab },
+  { id: "network-lab", title: "Enterprise Network Lab", parent: "projects", render: NetworkLab },
   { id: "about", title: "About", render: About },
   { id: "skills", title: "Skills", render: Skills },
 ];
@@ -25,7 +25,7 @@ function Cover() {
       <div className="headline">
         <span className="caption">Software Developer</span>
         <h1>Giro <span>Figliomeni</span></h1>
-        <a className="action" href="#projects">View Work <ArrowDown /></a>
+        <a className="action" href="#projects">View Work <ArrowRight /></a>
       </div>
       <div className="issue">Issue <strong>01</strong></div>
     </article>
@@ -75,7 +75,7 @@ function Work() {
       <div className="lab-demo">
         <ProjectChoices items={features} selected={selected} onSelect={setSelected} label="What Breaks features" />
         <div className="app-shot">
-          <img loading="lazy" src={image} alt={alt} width="1536" height="1024" />
+          <img src={image} alt={alt} width="1536" height="1024" />
         </div>
       </div>
       <div className="copy">
@@ -129,7 +129,7 @@ function About() {
   return (
     <article className="spread about">
       <div className="scene">
-        <img loading="lazy" decoding="async" src={graduation} alt="A graduation cap, diploma and laptop overlooking a lakeside campus" />
+        <img decoding="async" src={graduation} alt="A graduation cap, diploma and laptop overlooking a lakeside campus" />
       </div>
       <div className="copy">
         <h1>About me</h1>
@@ -141,7 +141,7 @@ function About() {
           <h2>What I’m building</h2>
           <p>I’m building web apps and developer tools, exploring everything from how an interface feels to how the systems behind it work.</p>
         </section>
-        <a className="action" href="#skills">My skills <ArrowDown /></a>
+        <a className="action" href="#skills">My skills <ArrowRight /></a>
       </div>
     </article>
   );
@@ -199,62 +199,53 @@ function Skills({ selection, onSelect }) {
   );
 }
 
-function useScrollReveals() {
-  useEffect(() => {
-    if (!("IntersectionObserver" in window)) return;
+function currentPage() {
+  return Math.max(0, pages.findIndex(page => location.hash === "#" + page.id));
+}
 
-    // Keep each panel’s space in the document so reveals never move anchor targets.
-    const panels = document.querySelectorAll(".spread > *, .skills .choices");
-    const observer = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting, intersectionRatio } of entries) {
-        if (intersectionRatio >= 0.12) target.dataset.reveal = "visible";
-        else if (!isIntersecting) target.dataset.reveal = "waiting";
-      }
-    }, { threshold: [0, 0.12] });
-
-    panels.forEach(panel => {
-      panel.dataset.reveal = "waiting";
-      observer.observe(panel);
-    });
-    return () => {
-      observer.disconnect();
-      panels.forEach(panel => delete panel.dataset.reveal);
-    };
-  }, []);
+function move(step) {
+  const destination = pages[currentPage() + step];
+  if (destination) location.hash = destination.id;
 }
 
 export default function App() {
-  useScrollReveals();
-  const [active, setActive] = useState("home");
+  const [index, setIndex] = useState(currentPage);
   const [selection, onSelect] = useState(["Frontend", 1]);
+  const start = useRef(null);
+  const reader = useRef(null);
+  const active = pages[index].parent ?? pages[index].id;
 
   useEffect(() => {
-    const sections = pages.map(({ id }) => document.getElementById(id));
-    function trackSection() {
-      const current = sections.filter(section =>
-        section.getBoundingClientRect().top <= Math.min(240, window.innerHeight * 0.45)
-      ).at(-1);
-      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      const id = atEnd ? sections.at(-1).id : current?.id ?? "home";
-      setActive(pages.find(page => page.id === id)?.parent ?? id);
-    }
-    const target = sections.find(section => "#" + section.id === location.hash);
-    let mounted = true;
-    document.fonts.ready.then(() => {
-      if (mounted && target && location.hash === "#" + target.id) {
-        target.scrollIntoView({ behavior: "instant" });
-        trackSection();
+    function navigate() {
+      setIndex(currentPage());
+      window.scrollTo(0, 0);
+      if (reader.current.contains(document.activeElement)) {
+        reader.current.focus({ preventScroll: true });
       }
-    });
-    trackSection();
-    window.addEventListener("scroll", trackSection, { passive: true });
-    window.addEventListener("resize", trackSection);
+    }
+    function onKey(event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      if (event.key === "ArrowRight") move(1);
+      if (event.key === "ArrowLeft") move(-1);
+    }
+    window.addEventListener("hashchange", navigate);
+    window.addEventListener("keydown", onKey);
     return () => {
-      mounted = false;
-      window.removeEventListener("scroll", trackSection);
-      window.removeEventListener("resize", trackSection);
+      window.removeEventListener("hashchange", navigate);
+      window.removeEventListener("keydown", onKey);
     };
   }, []);
+
+  function swipe(event) {
+    const origin = start.current;
+    start.current = null;
+    if (!origin) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - origin.clientX;
+    if (Math.abs(dx) > Math.max(50, Math.abs(end.clientY - origin.clientY) * 2)) {
+      move(dx < 0 ? 1 : -1);
+    }
+  }
 
   return (
     <div className="book">
@@ -267,14 +258,25 @@ export default function App() {
         </nav>
         <a className="github" href={github}><FaGithub /> GitHub <ArrowUpRight size={17} /></a>
       </header>
-      <main>
-        {pages.map(({ id, render: Content }) => (
-          <div id={id} key={id}>
+      <main ref={reader} tabIndex={-1} aria-label={pages[index].title}
+        onTouchStart={event => { start.current = event.touches.length === 1 ? event.touches[0] : null; }}
+        onTouchCancel={() => { start.current = null; }}
+        onTouchEnd={swipe}>
+        {pages.map(({ id, render: Content }, i) => (
+          <div key={id} inert={i !== index}
+            className={i === index ? "current" : i < index ? "before" : "after"}>
             <Content selection={selection} onSelect={onSelect} />
           </div>
         ))}
       </main>
-      <footer><a href="#home">Back to top ↑</a></footer>
+      <footer>
+        <button disabled={index === 0} onClick={() => move(-1)}><ArrowLeft /> Prev</button>
+        <span aria-live="polite" aria-atomic="true">
+          <span className="sr-only">{pages[index].title}, page </span>
+          {index + 1} / {pages.length}
+        </span>
+        <button disabled={index === pages.length - 1} onClick={() => move(1)}>Next <ArrowRight /></button>
+      </footer>
     </div>
   );
 }
