@@ -110,6 +110,7 @@ button { border: 0; background: transparent; padding: 8px; font-size: 1.35rem }
   background: radial-gradient(#ed882936 1px,transparent 1.3px) 0 0/5px 5px #fff1c5;
 }
 .copy h1 { font-size: 7.5cqw; transform: rotate(-4deg); margin: 0 0 .12em }
+.work .copy h1 { transform: none }
 .copy p { font: 700 max(18px,1.84cqw)/1.28 "Comic Neue", sans-serif }
 .copy b { font: 700 max(17px,1.65cqw) "Barlow Condensed", sans-serif; text-transform: uppercase }
 @media(min-width:761px) {
