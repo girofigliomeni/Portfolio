@@ -104,7 +104,7 @@ export default function Artwork({ id }: { id: string }) {
               stroke="#37605b"
             />
             <text x="83" y="60" fill="#dffdf3" fontSize="13">
-              Transaction activity
+              Transaction Activity
             </text>
             <ShieldCheck x="290" y="43" color="#65edba" />
             {[86, 116, 146, 176].map((y) => (

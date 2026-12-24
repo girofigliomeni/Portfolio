@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import {
-  ArrowDown,
   ArrowUp,
   ArrowUpRight,
   ArrowRight,
@@ -155,10 +154,10 @@ function Hero() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#projects" className="btn solid">
-            View projects <ArrowDown size={17} />
+            View Projects
           </a>
           <a href="#skills" className="btn border border-black/20">
-            My skills <ArrowRight size={17} />
+            My Skills
           </a>
         </div>
       </motion.div>
@@ -212,7 +211,7 @@ function Skills({ show }: { show: (i: number) => void }) {
   const Icon = icons[index];
   return (
     <section id="skills" className="wrap section">
-      <Heading>Technical skills</Heading>
+      <Heading>Technical Skills</Heading>
       <div className="mt-8 grid items-center gap-6 md:grid-cols-2 md:gap-12">
         <div className="flex flex-wrap gap-3">
           {skills.map((s, i) => {
@@ -269,9 +268,9 @@ export default function App() {
         <Hero />
         <section className="wrap section" id="projects">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-            <Heading>Featured projects</Heading>
+            <Heading>Featured Projects</Heading>
             <a className="link" href={github + "?tab=repositories"}>
-              View all on GitHub <ArrowUpRight size={17} />
+              View All on GitHub <ArrowUpRight size={17} />
             </a>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
@@ -306,14 +305,14 @@ export default function App() {
         <Skills show={show} />
         <section id="about" className="wrap section grid gap-8 md:grid-cols-2">
           <div>
-            <Heading>About me</Heading>
+            <Heading>About Me</Heading>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-neutral-600">
               I’m Giro Figliomeni, based in Ontario, Canada. I work in
               cybersecurity and build software. Lately I’ve been exploring
               network automation and documenting my progress toward the CCNA.
             </p>
             <a href={github + "/CCNAJourney"} className="link mt-6">
-              CCNA study log <ArrowUpRight size={17} />
+              CCNA Study Log <ArrowUpRight size={17} />
             </a>
           </div>
           <div className="self-center md:pl-6">
@@ -331,7 +330,7 @@ export default function App() {
           girofigliomeni
         </a>
         <a className="link" href="#home">
-          Back to top <ArrowUp size={16} />
+          Back to Top <ArrowUp size={16} />
         </a>
       </footer>
       <dialog
@@ -360,7 +359,7 @@ export default function App() {
           ))}
           {project.repo && (
             <a href={github + "/" + project.repo} className="btn solid mt-6">
-              <FaGithub /> View repository <ArrowUpRight size={16} />
+              <FaGithub /> View Repository <ArrowUpRight size={16} />
             </a>
           )}
         </article>
