@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
+import ProjectVisual from "./ProjectVisual";
 import stack from "./assets/stack.webp";
 import { github, projects } from "./data";
 
@@ -239,45 +240,65 @@ function Heading({ children }: { children: string }) {
   );
 }
 
-function ProjectSkills({ project }: { project: (typeof projects)[number] }) {
+function ProjectDetail({ project }: { project: (typeof projects)[number] }) {
   const [selected, select] = useState(0);
   const active = project.skills[selected];
   return (
-    <div
-      role="group"
-      aria-label="Skills in Practice"
-      className="mt-6 border-t border-line pt-5"
+    <article
+      id="project-detail"
+      className="grid gap-6 lg:grid-cols-2 lg:gap-12"
     >
-      <h4 className="mb-3 text-lg font-semibold tracking-tight">
-        Skills in Practice
-      </h4>
-      <div className="flex flex-wrap gap-2">
-        {project.skills.map(({ name, Icon }, i) => (
-          <button
-            type="button"
-            key={name}
-            aria-pressed={i === selected}
-            onClick={() => select(i)}
-            className="flex items-center gap-2 rounded-full border border-line px-3 py-2 text-sm font-medium hover:border-black aria-pressed:border-black aria-pressed:bg-neutral-900 aria-pressed:text-white"
-          >
-            <Icon size={16} />
-            {name}
-          </button>
-        ))}
-      </div>
-      <div aria-live="polite" className="mt-4 rounded-xl bg-neutral-100 p-4">
-        <motion.p
-          key={active.name}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.2 }}
-          className="text-[15px] leading-relaxed text-neutral-700"
+      <ProjectVisual id={project.id} selected={selected} />
+      <div className="self-center lg:py-5">
+        <div aria-live="polite">
+          <h3 className="text-3xl lg:text-4xl">{project.title}</h3>
+          <p className="mt-3 text-lg text-neutral-600">{project.description}</p>
+        </div>
+        <div
+          role="group"
+          aria-label="Skills in Practice"
+          className="mt-6 border-t border-line pt-5"
         >
-          <span className="sr-only">{active.name}. </span>
-          {active.text}
-        </motion.p>
+          <h4 className="mb-3 text-lg font-semibold tracking-tight">
+            Skills in Practice
+          </h4>
+          <div className="flex flex-wrap gap-2">
+            {project.skills.map(({ name, Icon }, i) => (
+              <button
+                type="button"
+                key={name}
+                aria-pressed={i === selected}
+                onClick={() => select(i)}
+                className="flex items-center gap-2 rounded-full border border-line px-3 py-2 text-sm font-medium hover:border-black aria-pressed:border-black aria-pressed:bg-neutral-900 aria-pressed:text-white"
+              >
+                <Icon size={16} />
+                {name}
+              </button>
+            ))}
+          </div>
+          <div
+            aria-live="polite"
+            className="mt-4 rounded-xl bg-neutral-100 p-4"
+          >
+            <motion.p
+              key={active.name}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+              className="text-[15px] leading-relaxed text-neutral-700"
+            >
+              <span className="sr-only">{active.name}. </span>
+              {active.text}
+            </motion.p>
+          </div>
+        </div>
+        {project.repo && (
+          <a className="link mt-5" href={github + "/" + project.repo}>
+            <FaGithub /> View Repository <ArrowUpRight size={16} />
+          </a>
+        )}
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -285,14 +306,14 @@ function Projects() {
   const [index, select] = useState(0);
   const project = projects[index];
   return (
-    <FadeSection className="wrap max-w-4xl" id="projects">
-      <div className="mb-6 flex flex-col items-start gap-3">
+    <FadeSection className="wrap max-w-6xl" id="projects">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Heading>Featured Projects</Heading>
         <a className="link" href={github + "?tab=repositories"}>
           View All on GitHub <ArrowUpRight size={17} />
         </a>
       </div>
-      <div className="grid gap-4">
+      <div className="grid gap-6">
         <div
           role="group"
           aria-label="Choose a project"
@@ -307,7 +328,7 @@ function Projects() {
                 aria-controls="project-detail"
                 aria-pressed={index === i}
                 onClick={() => select(i)}
-                className="group flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-left hover:border-neutral-500 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white sm:flex-col sm:items-start lg:items-center lg:flex-row lg:py-5"
+                className="group flex justify-center items-center gap-3 rounded-xl border border-line px-4 py-3 text-left hover:border-neutral-500 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white sm:flex-col sm:text-center lg:flex-row lg:py-4"
               >
                 <Icon size={22} className="shrink-0 text-accent" />
                 <span
@@ -320,29 +341,7 @@ function Projects() {
             );
           })}
         </div>
-        <article
-          id="project-detail"
-          className="min-w-0 rounded-2xl border border-line bg-white p-5 sm:p-8"
-        >
-          <div aria-live="polite">
-            <h3 className="text-2xl sm:text-3xl">{project.title}</h3>
-            {project.details.map((d) => (
-              <p
-                key={d}
-                className="mt-3 max-w-3xl leading-relaxed text-neutral-600"
-              >
-                {d}
-              </p>
-            ))}
-          </div>
-          <ProjectSkills key={project.id} project={project} />
-          {project.repo && (
-            <a className="link mt-5" href={github + "/" + project.repo}>
-              <FaGithub />
-              View Repository <ArrowUpRight size={16} />
-            </a>
-          )}
-        </article>
+        <ProjectDetail key={project.id} project={project} />
       </div>
     </FadeSection>
   );
@@ -412,8 +411,8 @@ function Timeline() {
         animate={{ opacity: reduced || visible ? 1 : 0 }}
         transition={{ duration: 0.45 }}
       >
-        <div className="wrap max-w-4xl">
-          <div className="flex flex-col items-start gap-3">
+        <div className="wrap max-w-6xl">
+          <div className="flex items-center justify-between gap-3">
             <Heading>About Me</Heading>
             <span className="label">
               0{index + 1} / 0{milestones.length}
@@ -428,7 +427,7 @@ function Timeline() {
                 <li key={title} className="relative">
                   {i < last && (
                     <span
-                      className={`absolute left-6 top-6 h-[2px] w-full transition-colors ${i < index ? "bg-accent" : "bg-line"}`}
+                      className={`absolute left-1/2 top-6 h-[2px] w-full transition-colors ${i < index ? "bg-accent" : "bg-line"}`}
                     />
                   )}
                   <button
@@ -436,7 +435,7 @@ function Timeline() {
                     aria-label={title}
                     aria-current={index === i ? "step" : undefined}
                     onClick={() => go(i)}
-                    className="group relative flex w-full flex-col items-start gap-3 text-left text-neutral-500 hover:text-black aria-[current=step]:text-black "
+                    className="group relative flex w-full flex-col items-center gap-3 text-center text-neutral-500 hover:text-black aria-[current=step]:text-black "
                   >
                     <span className="grid size-12 shrink-0 place-items-center rounded-full border border-line bg-white ring-4 ring-paper group-aria-[current=step]:border-accent group-aria-[current=step]:bg-accent">
                       <Icon size={22} />
@@ -455,7 +454,7 @@ function Timeline() {
                     key={item.title}
                     aria-hidden={index !== i}
                     inert={index !== i}
-                    className="col-start-1 row-start-1 min-w-0"
+                    className="col-start-1 row-start-1 min-w-0 lg:grid lg:grid-cols-2 lg:gap-x-14 lg:items-start"
                     initial={false}
                     animate={{
                       opacity: index === i ? 1 : 0,
@@ -463,20 +462,20 @@ function Timeline() {
                     }}
                     transition={{ duration: reduced ? 0 : 0.25 }}
                   >
-                    <h3 className="text-[clamp(2rem,4vw,3.75rem)] leading-[1.06] tracking-[-.06em]">
+                    <h3 className="text-[clamp(2rem,4vw,3.5rem)] leading-[1.06] tracking-[-.06em]">
                       {item.title}
                       <span className="text-accent">.</span>
                     </h3>
-                    <p className="mt-4 text-lg font-medium tracking-tight">
+                    <p className="mt-4 text-lg font-medium tracking-tight lg:col-start-1">
                       {item.description}
                     </p>
-                    <p className="mt-4 max-w-2xl leading-relaxed text-neutral-600 lg:text-lg">
+                    <p className="mt-4 max-w-2xl leading-relaxed text-neutral-600 lg:mt-1 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:text-lg">
                       {item.story}
                     </p>
                   </motion.div>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
                   className="btn border border-line disabled:cursor-default disabled:opacity-40"
                   disabled={!index}
