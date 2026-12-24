@@ -1,0 +1,21 @@
+export const meta = {title:"The fifth payment failed. Does it count?", topic:"Security", summary:"A five-minute test case for a payment velocity rule.", related:"#projects/payment-risk", action:"Run the simulation"}
+
+I wanted to catch bursts of payment attempts. Counting money that moved would have missed a burst of failed attempts, so I made the unit of measurement explicit.
+
+## One test case
+
+Here’s a synthetic sequence from a single five-minute window. Start with four completed captures. Add a fifth attempt that fails.
+
+- Four completed attempts produce a count of **4**.
+- The failed attempt brings the count to **5** and triggers the velocity rule.
+- An attempt that’s still pending would leave the count at **4**.
+
+The detector includes the current attempt in the count. That detail matters when testing the threshold. If I evaluate the rule before including the event, the alert arrives one attempt late.
+
+## What the flag means
+
+The rule says the activity crossed a threshold. It doesn’t tell me why. A user retrying a payment can produce a similar pattern. I keep the observed count and supporting event IDs with the decision so I can replay the sequence.
+
+The portfolio demo isolates this rule using synthetic events. It doesn’t send a payment or contact PayPal.
+
+[Read the rule definitions on GitHub](https://github.com/girofigliomeni/GambleGuardianAI/blob/main/docs/rules-storage.md)

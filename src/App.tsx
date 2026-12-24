@@ -22,10 +22,11 @@ import {
 import { FaGithub } from "react-icons/fa";
 
 import ProjectVisual from "./ProjectVisual";
-import stack from "./assets/stack.webp";
+import { Notes, Article, Lab, Now } from "./Hub";
+import HomeLab from "./HomeLab";
 import { github, projects } from "./data";
 
-const sections = ["Home", "Projects", "About"];
+const sections = ["Home", "Projects", "Homelab", "Notes", "Now", "About"];
 const milestones = [
   {
     label: "Undergraduate",
@@ -33,14 +34,14 @@ const milestones = [
     description: "Honours Bachelor of Science in Computer Science",
     Icon: GraduationCap,
     story:
-      "I started with computer science at Lakehead. In my algorithms coursework, I explored how a choice of data structure changes the way a program solves a problem.",
+      "Here’s an edge case from my algorithms work. If a Huffman tree contains just one character, there are no branches to follow. My encoder gives that character the code 0.",
   },
   {
     label: "Graduate Studies",
     title: "Wilfrid Laurier University",
     description: "Master of Applied Computing",
     story:
-      "Applied computing connects my interests in software and security. I like building tools that make complex systems easier to understand, from tracing imports to mapping network traffic.",
+      "When I open an unfamiliar repository, I want to know what depends on the file I’m about to edit. I built What Breaks to trace those imports and show me where the trail goes cold.",
     Icon: GraduationCap,
   },
   {
@@ -48,7 +49,7 @@ const milestones = [
     title: "Cyber Security Analyst",
     description: "Cybersecurity · Ontario, Canada",
     story:
-      "Outside work, I’m studying for the CCNA. In my home lab I configure switches, separate wireless networks and test which devices can reach each other.",
+      "I’m studying for the CCNA with real hardware. To check my management VLAN, I unplugged the switch’s management cable. I could still reach the switch over admin Wi-Fi.",
     Icon: ShieldCheck,
     current: true,
   },
@@ -85,29 +86,8 @@ function FadeSection({
   );
 }
 
-function Header() {
+function Header({ active }: { active: string }) {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("Home");
-  useEffect(() => {
-    function update() {
-      const midpoint =
-        (window.innerHeight +
-          (document.querySelector("header")?.offsetHeight ?? 0)) /
-        2;
-      const current = sections.find((name) => {
-        const page = document.getElementById(name.toLowerCase());
-        return page && page.getBoundingClientRect().bottom >= midpoint;
-      });
-      setActive(current ?? "About");
-    }
-    update();
-    window.addEventListener("scroll", update);
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
   return (
     <header
       onKeyDown={(e) => {
@@ -128,7 +108,7 @@ function Header() {
           aria-label="Main"
           className={
             (open ? "flex" : "hidden") +
-            " absolute inset-x-0 top-full flex-col items-start md:items-center gap-5 border-b border-line bg-paper p-6 md:static md:flex md:flex-row md:gap-10 md:border-0 md:bg-transparent md:p-0"
+            " absolute inset-x-0 top-full flex-col items-start md:items-center gap-5 border-b border-line bg-paper p-6 md:static md:flex md:flex-row md:gap-5 lg:gap-9 md:border-0 md:bg-transparent md:p-0"
           }
         >
           {sections.map((s) => (
@@ -173,7 +153,7 @@ function Hero() {
   return (
     <FadeSection
       id="home"
-      className="wrap grid items-center gap-6 text-left md:grid-cols-2"
+      className="wrap grid items-center gap-9 text-left md:grid-cols-2"
     >
       <div>
         <div className="label flex items-center gap-2">
@@ -186,41 +166,23 @@ function Hero() {
           Figliomeni<span className="text-accent">.</span>
         </h1>
         <p className="max-w-[30rem] text-lg leading-relaxed tracking-[-.02em] text-neutral-600 lg:text-xl">
-          I work in software development and cybersecurity, building web tools
-          and securing networks.
+          I’m a Cyber Security Analyst. I build developer tools and document the
+          tests I run on my home network.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#projects" className="btn solid">
-            View Projects
+            Try the Demos
           </a>
-          <a href="#about" className="btn border border-black/20">
-            About Me
+          <a href="#notes" className="btn border border-black/20">
+            Read Notes
           </a>
         </div>
       </div>
-      <div
-        className="diagram relative grid place-items-center"
-        aria-hidden="true"
-      >
-        {[
-          "left-2 top-3",
-          "right-2 top-3",
-          "left-2 bottom-3",
-          "right-2 bottom-3",
-        ].map((c) => (
-          <span key={c} className={"absolute font-mono text-neutral-400 " + c}>
-            +
-          </span>
-        ))}
-        <motion.img
-          transition={{ duration: 0.65 }}
-          whileHover={{ y: -6 }}
-          src={stack}
-          alt=""
-          width="1254"
-          height="1254"
-          className="relative w-[80%] max-w-[470px] mix-blend-multiply"
-        />
+      <div className="min-w-0">
+        <HomeLab />
+        <a href="#homelab" className="link relative mt-3">
+          Explore the Network <ArrowRight size={16} />
+        </a>
       </div>
     </FadeSection>
   );
@@ -248,19 +210,20 @@ function ProjectDetail({ project }: { project: (typeof projects)[number] }) {
       id="project-detail"
       className="grid gap-6 lg:grid-cols-2 lg:gap-12"
     >
-      <ProjectVisual id={project.id} selected={selected} />
+      <ProjectVisual id={project.id} />
       <div className="self-center lg:py-5">
         <div aria-live="polite">
-          <h3 className="text-3xl lg:text-4xl">{project.title}</h3>
+          <span className="label text-neutral-600">{project.title}</span>
+          <h3 className="mt-3 text-3xl lg:text-4xl">{project.question}</h3>
           <p className="mt-3 text-lg text-neutral-600">{project.description}</p>
         </div>
         <div
           role="group"
-          aria-label="Skills in Practice"
+          aria-label="How I Built It"
           className="mt-6 border-t border-line pt-5"
         >
           <h4 className="mb-3 text-lg font-semibold tracking-tight">
-            Skills in Practice
+            How I Built It
           </h4>
           <div className="flex flex-wrap gap-2">
             {project.skills.map(({ name, Icon }, i) => (
@@ -293,22 +256,43 @@ function ProjectDetail({ project }: { project: (typeof projects)[number] }) {
           </div>
         </div>
         {project.repo && (
-          <a className="link mt-5" href={github + "/" + project.repo}>
-            <FaGithub /> View Repository <ArrowUpRight size={16} />
-          </a>
+          <div className="mt-5 flex flex-wrap gap-5">
+            <a className="link" href={github + "/" + project.repo}>
+              <FaGithub /> Repository <ArrowUpRight size={16} />
+            </a>
+            <a
+              className="link"
+              href={
+                github +
+                "/" +
+                project.repo +
+                (project.id === "what-breaks"
+                  ? "/tree/main/parser"
+                  : "/blob/main/docs/rules-storage.md")
+              }
+            >
+              {project.id === "what-breaks"
+                ? "Inspect the Parser"
+                : "Read the Rules"}{" "}
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
         )}
       </div>
     </article>
   );
 }
 
-function Projects() {
-  const [index, select] = useState(0);
+function Projects({ slug }: { slug: string }) {
+  const index = Math.max(
+    0,
+    projects.findIndex((p) => p.id === slug),
+  );
   const project = projects[index];
   return (
     <FadeSection className="wrap max-w-6xl" id="projects">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Heading>Featured Projects</Heading>
+        <Heading>Explore My Projects</Heading>
         <a className="link" href={github + "?tab=repositories"}>
           View All on GitHub <ArrowUpRight size={17} />
         </a>
@@ -327,7 +311,7 @@ function Projects() {
                 type="button"
                 aria-controls="project-detail"
                 aria-pressed={index === i}
-                onClick={() => select(i)}
+                onClick={() => (location.hash = "projects/" + p.id)}
                 className="group flex justify-center items-center gap-3 rounded-xl border border-line px-4 py-3 text-left hover:border-neutral-500 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white sm:flex-col sm:text-center lg:flex-row lg:py-4"
               >
                 <Icon size={22} className="shrink-0 text-accent" />
@@ -503,22 +487,57 @@ function Timeline() {
 }
 
 export default function App() {
+  const [route, setRoute] = useState(location.hash);
+  const [page, slug = ""] = route.slice(1).split("/");
+  const active = sections.find((name) => name.toLowerCase() === page) ?? "Home";
+  useEffect(() => {
+    const navigate = () => setRoute(location.hash);
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+  useEffect(() => {
+    const name =
+      active === "Projects"
+        ? projects.find((p) => p.id === slug)?.title
+        : undefined;
+    document.title =
+      (name ?? (active === "Home" ? "Engineering Notes & Home Lab" : active)) +
+      " | Giro Figliomeni";
+  }, [active, slug]);
+  const view = active === "Notes" ? route : active;
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [view]);
   return (
     <MotionConfig reducedMotion="user">
-      <Header />
-      <main className="text-left flex flex-col gap-[14svh]">
-        <Hero />
-        <Projects />
-        <Timeline />
-      </main>
+      <Header active={active} />
+      <motion.main
+        key={active}
+        className="min-h-[calc(100dvh-175px)]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.22 }}
+      >
+        {active === "Home" && (
+          <>
+            <Hero />
+            <Notes compact />
+          </>
+        )}
+        {active === "Projects" && <Projects slug={slug} />}
+        {active === "Notes" && (slug ? <Article slug={slug} /> : <Notes />)}
+        {active === "Homelab" && <Lab />}
+        {active === "Now" && <Now />}
+        {active === "About" && <Timeline />}
+      </motion.main>
       <footer className="wrap flex flex-wrap justify-between gap-4 border-t border-line py-8 text-sm">
         <a className="link" href={github}>
           <FaGithub />
           girofigliomeni
         </a>
-        <a className="link" href="#home">
+        <button className="link" onClick={() => window.scrollTo({ top: 0 })}>
           Back to Top <ArrowUp size={16} />
-        </a>
+        </button>
       </footer>
     </MotionConfig>
   );

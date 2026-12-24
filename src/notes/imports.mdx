@@ -1,0 +1,25 @@
+export const meta = {title:"Which file actually breaks?", topic:"Development", summary:"Following an import backwards through the code that runs this site.", related:"#projects/what-breaks", action:"Try removing a file"}
+
+Suppose I delete the component that draws the project demos on this site. There are two different lists I want. Which files now have a broken import? And which files depend on those files?
+
+## Start with one real import
+
+In this portfolio, `App.tsx` contains this line.
+
+```tsx
+import ProjectVisual from "./ProjectVisual";
+```
+
+The entry point, `main.tsx`, imports `App.tsx`. It never mentions `ProjectVisual.tsx`. Searching for the component name catches the first relationship and misses the second.
+
+## Walk the graph backwards
+
+I think of an import as an arrow from the importer to its dependency. To find the impact of a change, I follow incoming arrows. The first hop finds direct importers. Further hops show indirect dependencies. Keeping a set of visited files stops a cycle from sending me around forever.
+
+If I delete `ProjectVisual.tsx`, the direct import in `App.tsx` fails. The entry point is affected through that chain, even though its own import still resolves.
+
+## Where I stop
+
+An unresolved import is a finding in its own right. What Breaks keeps that gap visible. A plausible filename is a poor reason to draw an edge that the parser couldn’t verify.
+
+[Read the parser on GitHub](https://github.com/girofigliomeni/WhatBreaks/tree/main/parser)
