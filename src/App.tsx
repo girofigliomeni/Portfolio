@@ -172,22 +172,23 @@ function Hero() {
   return (
     <FadeSection
       id="home"
-      className="wrap flex flex-col-reverse items-center gap-5"
+      className="wrap grid items-center gap-6 text-left md:grid-cols-2"
     >
       <div>
-        <div className="label flex justify-center items-center gap-2">
+        <div className="label flex items-center gap-2">
           <MapPin size={16} className="text-accent" />
           Ontario, Canada
         </div>
-        <h1 className="my-5 text-[clamp(3rem,16vw,6rem)] leading-[.94] font-[670] tracking-[-.077em] sm:text-[clamp(4rem,8vw,7rem)]">
-          Giro <br className="sm:hidden" />
+        <h1 className="my-6 text-[clamp(3.6rem,16vw,6rem)] leading-[.94] font-[670] tracking-[-.077em] md:text-[clamp(4rem,8vw,7.4rem)]">
+          Giro
+          <br />
           Figliomeni<span className="text-accent">.</span>
         </h1>
-        <p className="mx-auto max-w-[33rem] text-lg leading-relaxed tracking-[-.02em] text-neutral-600 lg:text-xl">
+        <p className="max-w-[30rem] text-lg leading-relaxed tracking-[-.02em] text-neutral-600 lg:text-xl">
           I work in software development and cybersecurity, building web tools
           and securing networks.
         </p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <div className="mt-8 flex flex-wrap gap-3">
           <a href="#projects" className="btn solid">
             View Projects
           </a>
@@ -197,7 +198,7 @@ function Hero() {
         </div>
       </div>
       <div
-        className="diagram relative grid w-full max-w-lg place-items-center"
+        className="diagram relative grid place-items-center"
         aria-hidden="true"
       >
         {[
@@ -217,7 +218,7 @@ function Hero() {
           alt=""
           width="1254"
           height="1254"
-          className="relative w-[min(64vw,34svh,340px)] mix-blend-multiply"
+          className="relative w-[80%] max-w-[470px] mix-blend-multiply"
         />
       </div>
     </FadeSection>
@@ -514,7 +515,7 @@ export default function App() {
         <Projects />
         <Timeline />
       </main>
-      <footer className="wrap flex flex-wrap justify-center gap-6 border-t border-line py-8 text-sm">
+      <footer className="wrap flex flex-wrap justify-between gap-4 border-t border-line py-8 text-sm">
         <a className="link" href={github}>
           <FaGithub />
           girofigliomeni
