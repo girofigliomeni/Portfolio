@@ -26,9 +26,7 @@
       --header-height: calc(5rem + 1px);
     }
   }
-  html:has(dialog[open]) {
-    overflow: hidden;
-  }
+
   body {
     @apply bg-paper text-[#181818] antialiased;
   }
@@ -86,26 +84,6 @@
     background: radial-gradient(#c4c4bf 0.85px, transparent 1px) center / 17px
       17px;
     mask-image: radial-gradient(ellipse, black 40%, transparent 76%);
-  }
-  .art {
-    width: 100%;
-    position: relative;
-    overflow: hidden;
-    font-family: var(--font-mono);
-  }
-  .what-breaks {
-    background:
-      radial-gradient(#ffffff21 1px, transparent 1px) 0 0/14px 14px,
-      radial-gradient(ellipse, #3d2f69, #131321 75%);
-  }
-  .network-lab {
-    background:
-      linear-gradient(#ffffff70 1px, transparent 1px) center/24px 24px,
-      linear-gradient(90deg, #ffffff70 1px, transparent 1px) center/24px 24px,
-      #d8e9fc;
-  }
-  .payment-risk {
-    background: radial-gradient(ellipse at 70% 30%, #246659, #071d1e);
   }
   @media (max-width: 767px) {
     .wrap {
