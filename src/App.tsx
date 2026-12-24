@@ -22,7 +22,7 @@ import {
 import { FaGithub } from "react-icons/fa";
 
 import ProjectVisual from "./ProjectVisual";
-import stack from "./assets/stack.webp";
+import HomeLab from "./HomeLab";
 import { github, projects } from "./data";
 
 const sections = ["Home", "Projects", "About"];
@@ -33,14 +33,14 @@ const milestones = [
     description: "Honours Bachelor of Science in Computer Science",
     Icon: GraduationCap,
     story:
-      "I started with computer science at Lakehead. In my algorithms coursework, I explored how a choice of data structure changes the way a program solves a problem.",
+      "Here’s an edge case from my algorithms work. If a Huffman tree contains just one character, there are no branches to follow. My encoder gives that character the code 0.",
   },
   {
     label: "Graduate Studies",
     title: "Wilfrid Laurier University",
     description: "Master of Applied Computing",
     story:
-      "Applied computing connects my interests in software and security. I like building tools that make complex systems easier to understand, from tracing imports to mapping network traffic.",
+      "When I open an unfamiliar repository, I want to know what depends on the file I’m about to edit. I built What Breaks to trace those imports and show me where the trail goes cold.",
     Icon: GraduationCap,
   },
   {
@@ -48,7 +48,7 @@ const milestones = [
     title: "Cyber Security Analyst",
     description: "Cybersecurity · Ontario, Canada",
     story:
-      "Outside work, I’m studying for the CCNA. In my home lab I configure switches, separate wireless networks and test which devices can reach each other.",
+      "I’m studying for the CCNA with real hardware. To check my management VLAN, I unplugged the switch’s management cable. I could still reach the switch over admin Wi-Fi.",
     Icon: ShieldCheck,
     current: true,
   },
@@ -186,42 +186,19 @@ function Hero() {
           Figliomeni<span className="text-accent">.</span>
         </h1>
         <p className="max-w-[30rem] text-lg leading-relaxed tracking-[-.02em] text-neutral-600 lg:text-xl">
-          I work in software development and cybersecurity, building web tools
-          and securing networks.
+          I’m a Cyber Security Analyst. I write code and run a home lab where a
+          little MiFi hotspot feeds a 48-port switch through a FortiGate.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#projects" className="btn solid">
-            View Projects
+            Try the Demos
           </a>
           <a href="#about" className="btn border border-black/20">
             About Me
           </a>
         </div>
       </div>
-      <div
-        className="diagram relative grid place-items-center"
-        aria-hidden="true"
-      >
-        {[
-          "left-2 top-3",
-          "right-2 top-3",
-          "left-2 bottom-3",
-          "right-2 bottom-3",
-        ].map((c) => (
-          <span key={c} className={"absolute font-mono text-neutral-400 " + c}>
-            +
-          </span>
-        ))}
-        <motion.img
-          transition={{ duration: 0.65 }}
-          whileHover={{ y: -6 }}
-          src={stack}
-          alt=""
-          width="1254"
-          height="1254"
-          className="relative w-[80%] max-w-[470px] mix-blend-multiply"
-        />
-      </div>
+      <HomeLab />
     </FadeSection>
   );
 }
@@ -248,19 +225,20 @@ function ProjectDetail({ project }: { project: (typeof projects)[number] }) {
       id="project-detail"
       className="grid gap-6 lg:grid-cols-2 lg:gap-12"
     >
-      <ProjectVisual id={project.id} selected={selected} />
+      <ProjectVisual id={project.id} />
       <div className="self-center lg:py-5">
         <div aria-live="polite">
-          <h3 className="text-3xl lg:text-4xl">{project.title}</h3>
+          <span className="label text-neutral-600">{project.title}</span>
+          <h3 className="mt-3 text-3xl lg:text-4xl">{project.question}</h3>
           <p className="mt-3 text-lg text-neutral-600">{project.description}</p>
         </div>
         <div
           role="group"
-          aria-label="Skills in Practice"
+          aria-label="How I Built It"
           className="mt-6 border-t border-line pt-5"
         >
           <h4 className="mb-3 text-lg font-semibold tracking-tight">
-            Skills in Practice
+            How I Built It
           </h4>
           <div className="flex flex-wrap gap-2">
             {project.skills.map(({ name, Icon }, i) => (
@@ -293,9 +271,27 @@ function ProjectDetail({ project }: { project: (typeof projects)[number] }) {
           </div>
         </div>
         {project.repo && (
-          <a className="link mt-5" href={github + "/" + project.repo}>
-            <FaGithub /> View Repository <ArrowUpRight size={16} />
-          </a>
+          <div className="mt-5 flex flex-wrap gap-5">
+            <a className="link" href={github + "/" + project.repo}>
+              <FaGithub /> Repository <ArrowUpRight size={16} />
+            </a>
+            <a
+              className="link"
+              href={
+                github +
+                "/" +
+                project.repo +
+                (project.id === "what-breaks"
+                  ? "/tree/main/parser"
+                  : "/blob/main/docs/rules-storage.md")
+              }
+            >
+              {project.id === "what-breaks"
+                ? "Inspect the Parser"
+                : "Read the Rules"}{" "}
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
         )}
       </div>
     </article>
@@ -308,7 +304,7 @@ function Projects() {
   return (
     <FadeSection className="wrap max-w-6xl" id="projects">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Heading>Featured Projects</Heading>
+        <Heading>Explore My Projects</Heading>
         <a className="link" href={github + "?tab=repositories"}>
           View All on GitHub <ArrowUpRight size={17} />
         </a>

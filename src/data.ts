@@ -16,18 +16,20 @@ export const projects = [
   {
     id: "what-breaks",
     title: "What Breaks",
+    question: "What breaks if I delete this file?",
     repo: "WhatBreaks",
-    description: "See which files depend on a module before you change it.",
+    description:
+      "I built a map of JavaScript and TypeScript imports. Try it on three files from this portfolio.",
     skills: [
       {
         name: "TypeScript",
         Icon: SiTypescript,
-        text: "Flags imports that point to missing files.",
+        text: "I flag unresolved imports so the graph never invents a connection.",
       },
       {
         name: "React Flow",
         Icon: SiReact,
-        text: "Highlights connected files when you select a node.",
+        text: "I used directed edges so you can trace imports in either direction.",
       },
       {
         name: "Next.js",
@@ -44,13 +46,14 @@ export const projects = [
   {
     id: "network-lab",
     title: "Enterprise Network Lab",
+    question: "Can I reach the admin panel from Wi-Fi?",
     description:
-      "A FortiGate firewall, HP switch and FortiAP separate two wireless networks.",
+      "I took one laptop between two wireless networks. Switch between the checks to see what I could reach.",
     skills: [
       {
         name: "Cybersecurity",
         Icon: ShieldCheck,
-        text: "Blocks regular Wi-Fi clients from firewall settings.",
+        text: "I checked the firewall policy from a client on regular Wi-Fi.",
       },
       {
         name: "VLANs",
@@ -60,26 +63,27 @@ export const projects = [
       {
         name: "Switching",
         Icon: Cable,
-        text: "Carries both VLANs over a single switch uplink.",
+        text: "I tagged management traffic and left regular traffic untagged.",
       },
       {
         name: "Wi-Fi",
         Icon: Wifi,
-        text: "Checks DHCP leases on both wireless networks.",
+        text: "I compared DHCP leases as I switched networks on one laptop.",
       },
     ],
   },
   {
     id: "payment-risk",
     title: "Payment Risk Lab",
+    question: "Does a failed payment count?",
     repo: "GambleGuardianAI",
     description:
-      "Replay simulated payments to see which transactions trigger risk rules.",
+      "I wrote a rule to catch bursts of payment attempts. Try the fifth attempt with synthetic data.",
     skills: [
       {
         name: "Node.js",
         Icon: SiNodedotjs,
-        text: "Rejects duplicate payment imports.",
+        text: "I check for repeat capture IDs before storing a payment.",
       },
       {
         name: "Supabase",
