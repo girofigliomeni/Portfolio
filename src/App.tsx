@@ -47,7 +47,7 @@ function FadeSection({
   className: string;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref, {
     once: false,
     amount: 0.2,
@@ -57,13 +57,14 @@ function FadeSection({
   return (
     <motion.section
       id={id}
-      ref={ref}
-      className={className}
+      className="page"
       initial={false}
       animate={{ opacity: reduced || visible ? 1 : 0 }}
       transition={{ duration: reduced ? 0 : 0.6, ease: "easeInOut" }}
     >
-      {children}
+      <div ref={ref} className={className}>
+        {children}
+      </div>
     </motion.section>
   );
 }
@@ -73,30 +74,22 @@ function Header() {
   const [active, setActive] = useState("Home");
   useEffect(() => {
     function update() {
-      const last =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 2;
-      setActive(
-        last
-          ? location.hash === "#skills"
-            ? "Skills"
-            : "About"
-          : sections
-              .filter(
-                (s) =>
-                  (document
-                    .getElementById(s.toLowerCase())
-                    ?.getBoundingClientRect().top ?? Infinity) <= 125,
-              )
-              .pop() || "Home",
-      );
+      const midpoint =
+        (window.innerHeight +
+          (document.querySelector("header")?.offsetHeight ?? 0)) /
+        2;
+      const current = sections.find((name) => {
+        const page = document.getElementById(name.toLowerCase());
+        return page && page.getBoundingClientRect().bottom >= midpoint;
+      });
+      setActive(current ?? "About");
     }
     update();
     window.addEventListener("scroll", update);
-    window.addEventListener("hashchange", update);
+    window.addEventListener("resize", update);
     return () => {
       window.removeEventListener("scroll", update);
-      window.removeEventListener("hashchange", update);
+      window.removeEventListener("resize", update);
     };
   }, []);
   return (
@@ -164,7 +157,7 @@ function Hero() {
   return (
     <FadeSection
       id="home"
-      className="wrap grid items-center gap-6 py-12 md:grid-cols-2 md:py-[clamp(3rem,5vw,5rem)]"
+      className="wrap grid items-center gap-6 md:grid-cols-2"
     >
       <div>
         <div className="label flex items-center gap-2">
@@ -236,7 +229,7 @@ function Skills({ show }: { show: (i: number) => void }) {
   const skill = skills[index];
   const Icon = icons[index];
   return (
-    <FadeSection id="skills" className="wrap section">
+    <FadeSection id="skills" className="wrap">
       <Heading>Technical Skills</Heading>
       <div className="mt-8 grid items-center gap-6 md:grid-cols-2 md:gap-12">
         <div className="flex flex-wrap gap-3">
@@ -290,9 +283,9 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Header />
-      <main>
+      <main className="flex flex-col gap-[14svh]">
         <Hero />
-        <FadeSection className="wrap section" id="projects">
+        <FadeSection className="wrap" id="projects">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <Heading>Featured Projects</Heading>
             <a className="link" href={github + "?tab=repositories"}>
@@ -330,7 +323,7 @@ export default function App() {
         <Skills show={show} />
         <FadeSection
           id="about"
-          className="wrap section grid gap-8 md:grid-cols-2"
+          className="wrap grid items-center gap-8 md:grid-cols-2"
         >
           <div>
             <Heading>About Me</Heading>

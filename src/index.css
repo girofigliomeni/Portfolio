@@ -20,7 +20,11 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 80px;
+    --header-height: calc(4.5rem + 1px);
+    scroll-padding-top: var(--header-height);
+    @media (width >= 48rem) {
+      --header-height: calc(5rem + 1px);
+    }
   }
   html:has(dialog[open]) {
     overflow: hidden;
@@ -52,8 +56,12 @@
     width: min(86%, 1180px);
     margin-inline: auto;
   }
-  .section {
-    @apply border-t border-line pt-12 pb-16;
+  .page {
+    min-height: calc(100dvh - var(--header-height));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    padding-block: clamp(2rem, 5svh, 4rem);
   }
   .btn,
   .link {
