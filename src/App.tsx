@@ -1,5 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, MotionConfig } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  motion,
+  MotionConfig,
+  useInView,
+  useReducedMotion,
+} from "framer-motion";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -33,12 +38,35 @@ const icons = [
   Network,
   ShieldCheck,
 ];
-const reveal = {
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "80px" },
-  transition: { duration: 0.45 },
-};
+function FadeSection({
+  id,
+  className,
+  children,
+}: {
+  id: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const visible = useInView(ref, {
+    once: false,
+    amount: 0.2,
+    margin: "-72px 0px 0px 0px",
+  });
+  const reduced = useReducedMotion();
+  return (
+    <motion.section
+      id={id}
+      ref={ref}
+      className={className}
+      initial={false}
+      animate={{ opacity: reduced || visible ? 1 : 0 }}
+      transition={{ duration: reduced ? 0 : 0.6, ease: "easeInOut" }}
+    >
+      {children}
+    </motion.section>
+  );
+}
 
 function Header() {
   const [open, setOpen] = useState(false);
@@ -134,11 +162,11 @@ function Header() {
 
 function Hero() {
   return (
-    <section
+    <FadeSection
       id="home"
       className="wrap grid items-center gap-6 py-12 md:grid-cols-2 md:py-[clamp(3rem,5vw,5rem)]"
     >
-      <motion.div {...reveal}>
+      <div>
         <div className="label flex items-center gap-2">
           <MapPin size={16} className="text-accent" />
           Ontario, Canada
@@ -160,7 +188,7 @@ function Hero() {
             My Skills
           </a>
         </div>
-      </motion.div>
+      </div>
       <div
         className="diagram relative grid place-items-center"
         aria-hidden="true"
@@ -176,8 +204,6 @@ function Hero() {
           </span>
         ))}
         <motion.img
-          initial={{ y: 12, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.65 }}
           whileHover={{ y: -6 }}
           src={stack}
@@ -187,7 +213,7 @@ function Hero() {
           className="relative w-[80%] max-w-[470px] mix-blend-multiply"
         />
       </div>
-    </section>
+    </FadeSection>
   );
 }
 
@@ -210,7 +236,7 @@ function Skills({ show }: { show: (i: number) => void }) {
   const skill = skills[index];
   const Icon = icons[index];
   return (
-    <section id="skills" className="wrap section">
+    <FadeSection id="skills" className="wrap section">
       <Heading>Technical Skills</Heading>
       <div className="mt-8 grid items-center gap-6 md:grid-cols-2 md:gap-12">
         <div className="flex flex-wrap gap-3">
@@ -249,7 +275,7 @@ function Skills({ show }: { show: (i: number) => void }) {
           </motion.div>
         </div>
       </div>
-    </section>
+    </FadeSection>
   );
 }
 
@@ -266,7 +292,7 @@ export default function App() {
       <Header />
       <main>
         <Hero />
-        <section className="wrap section" id="projects">
+        <FadeSection className="wrap section" id="projects">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <Heading>Featured Projects</Heading>
             <a className="link" href={github + "?tab=repositories"}>
@@ -275,9 +301,8 @@ export default function App() {
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {projects.map((p, i) => (
-              <motion.button
+              <button
                 key={p.id}
-                {...reveal}
                 onClick={() => show(i)}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white text-left transition-shadow hover:shadow-lg"
               >
@@ -298,12 +323,15 @@ export default function App() {
                     ))}
                   </div>
                 </div>
-              </motion.button>
+              </button>
             ))}
           </div>
-        </section>
+        </FadeSection>
         <Skills show={show} />
-        <section id="about" className="wrap section grid gap-8 md:grid-cols-2">
+        <FadeSection
+          id="about"
+          className="wrap section grid gap-8 md:grid-cols-2"
+        >
           <div>
             <Heading>About Me</Heading>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-neutral-600">
@@ -317,12 +345,16 @@ export default function App() {
           </div>
           <div className="self-center md:pl-6">
             <GraduationCap className="mb-4 text-accent" size={32} />
+            <h3>Wilfrid Laurier University</h3>
+            <p className="mt-2 mb-6 text-neutral-600">
+              Master of Applied Computing
+            </p>
             <h3>Lakehead University</h3>
             <p className="mt-2 text-neutral-600">
               Honours Bachelor of Science in Computer Science
             </p>
           </div>
-        </section>
+        </FadeSection>
       </main>
       <footer className="wrap flex flex-wrap justify-between gap-4 border-t border-line py-8 text-sm">
         <a className="link" href={github}>
