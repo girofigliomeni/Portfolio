@@ -13,31 +13,38 @@ import {
   MapPin,
   Menu,
   X,
-  Network,
   ShieldCheck,
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
-import {
-  SiTypescript,
-  SiReact,
-  SiTailwindcss,
-  SiNodedotjs,
-  SiSupabase,
-} from "react-icons/si";
+import ontario from "./assets/ontario.webp";
 import stack from "./assets/stack.webp";
-import { github, projects, skills } from "./data";
+import { github, projects } from "./data";
 import Artwork from "./Artwork";
 
-const sections = ["Home", "Projects", "Skills", "About"];
-const icons = [
-  SiTypescript,
-  SiReact,
-  SiTailwindcss,
-  SiNodedotjs,
-  SiSupabase,
-  Network,
-  ShieldCheck,
+const sections = ["Home", "Projects", "About"];
+const milestones = [
+  {
+    label: "Undergraduate",
+    title: "Lakehead University",
+    description: "Honours Bachelor of Science in Computer Science",
+    Icon: GraduationCap,
+  },
+  {
+    label: "Graduate Studies",
+    title: "Wilfrid Laurier University",
+    description: "Master of Applied Computing",
+    Icon: GraduationCap,
+  },
+  {
+    label: "Now",
+    title: "Cyber Security Analyst",
+    description:
+      "Outside work, I’m studying for the CCNA and exploring network automation in my home lab.",
+    Icon: ShieldCheck,
+    current: true,
+  },
 ];
+
 function FadeSection({
   id,
   className,
@@ -177,8 +184,8 @@ function Hero() {
           <a href="#projects" className="btn solid">
             View Projects
           </a>
-          <a href="#skills" className="btn border border-black/20">
-            My Skills
+          <a href="#about" className="btn border border-black/20">
+            About Me
           </a>
         </div>
       </div>
@@ -224,51 +231,44 @@ function Heading({ children }: { children: string }) {
   );
 }
 
-function Skills({ show }: { show: (i: number) => void }) {
-  const [index, select] = useState(0);
-  const skill = skills[index];
-  const Icon = icons[index];
+function ProjectSkills({ project }: { project: (typeof projects)[number] }) {
+  const [selected, select] = useState(0);
+  const active = project.skills[selected];
   return (
-    <FadeSection id="skills" className="wrap">
-      <Heading>Technical Skills</Heading>
-      <div className="mt-8 grid items-center gap-6 md:grid-cols-2 md:gap-12">
-        <div className="flex flex-wrap gap-3">
-          {skills.map((s, i) => {
-            const Logo = icons[i];
-            return (
-              <button
-                key={s.name}
-                className="btn border border-line aria-pressed:bg-black aria-pressed:text-white"
-                aria-pressed={i === index}
-                onClick={() => select(i)}
-              >
-                <Logo size={18} />
-                {s.name}
-              </button>
-            );
-          })}
-        </div>
-        <div
-          aria-live="polite"
-          className="rounded-2xl border border-line bg-white p-7"
-        >
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, x: 8 }}
-            animate={{ opacity: 1, x: 0 }}
+    <section
+      aria-label="Skills in Practice"
+      className="mt-6 border-t border-line pt-5"
+    >
+      <h4 className="mb-3 text-lg font-semibold tracking-tight">
+        Skills in Practice
+      </h4>
+      <div className="flex flex-wrap gap-2">
+        {project.skills.map(({ name, Icon }, i) => (
+          <button
+            type="button"
+            key={name}
+            aria-pressed={i === selected}
+            onClick={() => select(i)}
+            className="flex items-center gap-2 rounded-full border border-line px-3 py-2 text-sm font-medium hover:border-black aria-pressed:border-black aria-pressed:bg-neutral-900 aria-pressed:text-white"
           >
-            <h3 className="flex items-center gap-3">
-              <Icon className="text-accent" />
-              {skill.name}
-            </h3>
-            <p className="my-4 min-h-20 text-neutral-600">{skill.text}</p>
-            <button className="link" onClick={() => show(skill.project)}>
-              {projects[skill.project].title} <ArrowRight size={16} />
-            </button>
-          </motion.div>
-        </div>
+            <Icon size={16} />
+            {name}
+          </button>
+        ))}
       </div>
-    </FadeSection>
+      <div aria-live="polite" className="mt-4 rounded-xl bg-neutral-100 p-4">
+        <motion.p
+          key={active.name}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
+          className="text-[15px] leading-relaxed text-neutral-700"
+        >
+          <span className="sr-only">{active.name}. </span>
+          {active.text}
+        </motion.p>
+      </div>
+    </section>
   );
 }
 
@@ -279,6 +279,7 @@ export default function App() {
   function show(i: number) {
     select(i);
     dialog.current?.showModal();
+    dialog.current?.scrollTo(0, 0);
   }
   return (
     <MotionConfig reducedMotion="user">
@@ -305,48 +306,68 @@ export default function App() {
                   <p className="mt-2 mb-5 grow text-[15px] leading-relaxed text-neutral-600">
                     {p.description}
                   </p>
-                  <div className="flex flex-wrap gap-2">
-                    {p.tags.map((t) => (
-                      <span
-                        key={t}
-                        className="rounded-md bg-neutral-100 px-2 py-1 font-mono text-xs"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
+                  <span className="flex items-center gap-2 border-t border-line pt-4 text-sm font-semibold">
+                    Explore Project{" "}
+                    <ArrowRight
+                      size={16}
+                      className="text-accent transition-transform group-hover:translate-x-1"
+                    />
+                  </span>
                 </div>
               </button>
             ))}
           </div>
         </FadeSection>
-        <Skills show={show} />
-        <FadeSection
-          id="about"
-          className="wrap grid items-center gap-8 md:grid-cols-2"
-        >
-          <div>
-            <Heading>About Me</Heading>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-neutral-600">
-              I’m Giro Figliomeni, based in Ontario, Canada. I work in
-              cybersecurity and build software. Lately I’ve been exploring
-              network automation and documenting my progress toward the CCNA.
-            </p>
-            <a href={github + "/CCNAJourney"} className="link mt-6">
-              CCNA Study Log <ArrowUpRight size={17} />
-            </a>
-          </div>
-          <div className="self-center md:pl-6">
-            <GraduationCap className="mb-4 text-accent" size={32} />
-            <h3>Wilfrid Laurier University</h3>
-            <p className="mt-2 mb-6 text-neutral-600">
-              Master of Applied Computing
-            </p>
-            <h3>Lakehead University</h3>
-            <p className="mt-2 text-neutral-600">
-              Honours Bachelor of Science in Computer Science
-            </p>
-          </div>
+        <FadeSection id="about" className="wrap">
+          <Heading>About Me</Heading>
+          <img
+            src={ontario}
+            alt="An illustrated Lake Superior sunset framed by pine trees and a radio tower"
+            className="mt-6 mb-8 h-[clamp(8rem,16svh,12rem)] md:h-[clamp(10rem,32svh,22rem)] w-full rounded-2xl object-cover object-[center_32%]"
+          />
+          <ol
+            aria-label="Education and career timeline"
+            className="grid md:grid-cols-3"
+          >
+            {milestones.map(({ label, title, description, Icon, current }) => (
+              <li
+                key={title}
+                aria-current={current ? "step" : undefined}
+                className="relative flex gap-4 pb-6 last:pb-0 md:block md:pr-6 md:pb-0 md:last:pr-0"
+              >
+                {!current && (
+                  <span
+                    className="absolute top-5 left-5 h-full w-px bg-neutral-300 md:h-px md:w-full"
+                    aria-hidden="true"
+                  />
+                )}
+                <div className="relative flex items-start md:mb-4 md:items-center">
+                  <span
+                    className={`grid size-10 place-items-center rounded-full ring-4 ring-paper ${current ? "bg-accent text-black" : "bg-neutral-900 text-white"}`}
+                  >
+                    <Icon size={21} aria-hidden="true" />
+                  </span>
+                </div>
+                <div>
+                  <span
+                    className={`label ${current ? "text-[#b7370d]" : "text-neutral-500"}`}
+                  >
+                    {label}
+                  </span>
+                  <h3 className="mt-1">{title}</h3>
+                  <p className="mt-1 max-w-sm leading-relaxed text-neutral-600">
+                    {description}
+                  </p>
+                  {current && (
+                    <a href={github + "/CCNAJourney"} className="link mt-3">
+                      <FaGithub />
+                      CCNA Study Log <ArrowUpRight size={16} />
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
         </FadeSection>
       </main>
       <footer className="wrap flex flex-wrap justify-between gap-4 border-t border-line py-8 text-sm">
@@ -364,10 +385,10 @@ export default function App() {
         onClick={(e) => {
           if (e.target === e.currentTarget) dialog.current?.close();
         }}
-        className="m-auto max-h-[85dvh] w-[92%] max-w-lg rounded-2xl backdrop:bg-black/50"
+        className="m-auto max-h-[85dvh] w-[92%] max-w-2xl rounded-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
       >
-        <article className="p-7">
-          <div className="flex items-center justify-between gap-3">
+        <article className="px-5 pb-6 sm:px-8 sm:pb-8">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white pt-5 pb-2">
             <h3 id="detail-title">{project.title}</h3>
             <button
               aria-label="Close"
@@ -378,10 +399,11 @@ export default function App() {
             </button>
           </div>
           {project.details.map((d) => (
-            <p key={d} className="mt-5 leading-relaxed text-neutral-600">
+            <p key={d} className="mt-3 leading-relaxed text-neutral-600">
               {d}
             </p>
           ))}
+          <ProjectSkills key={project.id} project={project} />
           {project.repo && (
             <a href={github + "/" + project.repo} className="btn solid mt-6">
               <FaGithub /> View Repository <ArrowUpRight size={16} />

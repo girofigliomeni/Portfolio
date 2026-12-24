@@ -14,4 +14,4 @@ Use Node.js 24 and run `npm ci`, then `npm run dev`.
 
 ## Content
 
-Edit `src/data.ts` to change the projects and skill descriptions. Each skill opens a related project. Project illustrations in `src/Artwork.tsx` are illustrative examples, including the sample payment activity chart.
+Edit `src/data.ts` to change the projects and skill descriptions. Each project contains selectable skills and examples of how they were used. Project illustrations in `src/Artwork.tsx` are illustrative examples, including the sample payment activity chart.
