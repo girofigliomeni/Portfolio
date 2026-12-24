@@ -114,11 +114,11 @@ function Header() {
       }}
       className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur"
     >
-      <div className="wrap flex h-18 items-center justify-between md:h-20">
+      <div className="wrap flex h-18 items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:h-20">
         <a
           href="#home"
           onClick={() => setOpen(false)}
-          className="flex items-center gap-2 text-[27px] font-extrabold tracking-[-.07em]"
+          className="flex justify-self-start items-center gap-2 text-[27px] font-extrabold tracking-[-.07em]"
         >
           <img width="32" src="/favicon.svg" alt="" />
           Giro.
@@ -127,7 +127,7 @@ function Header() {
           aria-label="Main"
           className={
             (open ? "flex" : "hidden") +
-            " absolute inset-x-0 top-full flex-col gap-5 border-b border-line bg-paper p-6 md:static md:flex md:flex-row md:gap-10 md:border-0 md:bg-transparent md:p-0"
+            " absolute inset-x-0 top-full flex-col items-center gap-5 border-b border-line bg-paper p-6 md:static md:flex md:flex-row md:gap-10 md:border-0 md:bg-transparent md:p-0"
           }
         >
           {sections.map((s) => (
@@ -142,13 +142,13 @@ function Header() {
               {active === s && (
                 <motion.span
                   layoutId="active"
-                  className="absolute -bottom-2 left-0 h-0.5 w-5 bg-accent md:w-full"
+                  className="absolute -bottom-2 left-0 h-0.5 bg-accent w-full"
                 />
               )}
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-4">
+        <div className="flex justify-self-end items-center gap-4">
           <a className="btn border border-black/20 !px-4 !py-2" href={github}>
             <FaGithub size={18} />
             GitHub
@@ -172,23 +172,22 @@ function Hero() {
   return (
     <FadeSection
       id="home"
-      className="wrap grid items-center gap-6 md:grid-cols-2"
+      className="wrap flex flex-col-reverse items-center gap-5"
     >
       <div>
-        <div className="label flex items-center gap-2">
+        <div className="label flex justify-center items-center gap-2">
           <MapPin size={16} className="text-accent" />
           Ontario, Canada
         </div>
-        <h1 className="my-6 text-[clamp(3.6rem,16vw,6rem)] leading-[.94] font-[670] tracking-[-.077em] md:text-[clamp(4rem,8vw,7.4rem)]">
-          Giro
-          <br />
+        <h1 className="my-5 text-[clamp(3rem,16vw,6rem)] leading-[.94] font-[670] tracking-[-.077em] sm:text-[clamp(4rem,8vw,7rem)]">
+          Giro <br className="sm:hidden" />
           Figliomeni<span className="text-accent">.</span>
         </h1>
-        <p className="max-w-[30rem] text-lg leading-relaxed tracking-[-.02em] text-neutral-600 lg:text-xl">
+        <p className="mx-auto max-w-[33rem] text-lg leading-relaxed tracking-[-.02em] text-neutral-600 lg:text-xl">
           I work in software development and cybersecurity, building web tools
           and securing networks.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
           <a href="#projects" className="btn solid">
             View Projects
           </a>
@@ -198,7 +197,7 @@ function Hero() {
         </div>
       </div>
       <div
-        className="diagram relative grid place-items-center"
+        className="diagram relative grid w-full max-w-lg place-items-center"
         aria-hidden="true"
       >
         {[
@@ -218,7 +217,7 @@ function Hero() {
           alt=""
           width="1254"
           height="1254"
-          className="relative w-[80%] max-w-[470px] mix-blend-multiply"
+          className="relative w-[min(64vw,34svh,340px)] mix-blend-multiply"
         />
       </div>
     </FadeSection>
@@ -227,7 +226,7 @@ function Hero() {
 
 function Heading({ children }: { children: string }) {
   return (
-    <h2 className="flex items-center gap-3 text-3xl font-semibold tracking-[-.055em] sm:text-[40px]">
+    <h2 className="flex items-center justify-center gap-3 text-3xl font-semibold tracking-[-.055em] sm:text-[40px]">
       <span
         className="font-mono text-[.65em] tracking-[-.17em] text-accent"
         aria-hidden="true"
@@ -251,7 +250,7 @@ function ProjectSkills({ project }: { project: (typeof projects)[number] }) {
       <h4 className="mb-3 text-lg font-semibold tracking-tight">
         Skills in Practice
       </h4>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         {project.skills.map(({ name, Icon }, i) => (
           <button
             type="button"
@@ -265,7 +264,10 @@ function ProjectSkills({ project }: { project: (typeof projects)[number] }) {
           </button>
         ))}
       </div>
-      <div aria-live="polite" className="mt-4 rounded-xl bg-neutral-100 p-4">
+      <div
+        aria-live="polite"
+        className="mx-auto mt-4 max-w-2xl rounded-xl bg-neutral-100 p-4"
+      >
         <motion.p
           key={active.name}
           initial={{ opacity: 0 }}
@@ -286,17 +288,17 @@ function Projects() {
   const project = projects[index];
   return (
     <FadeSection className="wrap" id="projects">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex flex-col items-center gap-3">
         <Heading>Featured Projects</Heading>
         <a className="link" href={github + "?tab=repositories"}>
           View All on GitHub <ArrowUpRight size={17} />
         </a>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[2fr_3fr] lg:gap-10">
+      <div className="mx-auto grid max-w-4xl gap-4">
         <div
           role="group"
           aria-label="Choose a project"
-          className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1"
+          className="grid gap-2 sm:grid-cols-3"
         >
           {projects.map((p, i) => {
             const Icon = [GitFork, Network, ChartNoAxesCombined][i];
@@ -307,19 +309,15 @@ function Projects() {
                 aria-controls="project-detail"
                 aria-pressed={index === i}
                 onClick={() => select(i)}
-                className="group flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-left hover:border-neutral-500 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white sm:flex-col sm:items-start lg:flex-row lg:items-center lg:p-5"
+                className="group flex justify-center items-center gap-3 rounded-xl border border-line px-3 py-3 text-center hover:border-neutral-500 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white sm:flex-col lg:flex-row lg:py-5"
               >
                 <Icon size={22} className="shrink-0 text-accent" />
-                <span className="flex-1 font-semibold tracking-tight lg:text-xl">
+                <span
+                  title={p.description}
+                  className="font-semibold tracking-tight lg:text-lg"
+                >
                   {p.title}
-                  <span className="mt-2 hidden text-sm font-normal leading-relaxed tracking-normal text-neutral-600 group-aria-pressed:text-neutral-300 lg:block">
-                    {p.description}
-                  </span>
                 </span>
-                <ArrowRight
-                  className="shrink-0 opacity-0 group-aria-pressed:opacity-100 sm:hidden lg:block"
-                  size={18}
-                />
               </button>
             );
           })}
@@ -331,7 +329,10 @@ function Projects() {
           <div aria-live="polite">
             <h3 className="text-2xl sm:text-3xl">{project.title}</h3>
             {project.details.map((d) => (
-              <p key={d} className="mt-3 leading-relaxed text-neutral-600">
+              <p
+                key={d}
+                className="mx-auto mt-3 max-w-2xl leading-relaxed text-neutral-600"
+              >
                 {d}
               </p>
             ))}
@@ -414,22 +415,22 @@ function Timeline() {
         transition={{ duration: 0.45 }}
       >
         <div className="wrap">
-          <div className="flex items-center justify-between border-b border-line pb-6">
+          <div className="flex flex-col items-center gap-3">
             <Heading>About Me</Heading>
             <span className="label">
               0{index + 1} / 0{milestones.length}
             </span>
           </div>
-          <div className="grid gap-8 pt-9 md:grid-cols-[2fr_3fr] md:gap-16 md:pt-16">
+          <div className="grid gap-8 pt-8">
             <ol
               aria-label="Education and career timeline"
-              className="relative grid grid-cols-3 md:flex md:flex-col md:gap-14 md:self-start"
+              className="relative mx-auto grid w-full max-w-3xl grid-cols-3"
             >
               {milestones.map(({ label, Icon, title }, i) => (
                 <li key={title} className="relative">
                   {i < last && (
                     <span
-                      className={`absolute left-1/2 top-6 h-[2px] w-full md:left-6 md:top-6 md:h-[calc(100%+3.5rem)] md:w-[2px] ${i < index ? "bg-accent" : "bg-line"}`}
+                      className={`absolute left-1/2 top-6 h-[2px] w-full transition-colors ${i < index ? "bg-accent" : "bg-line"}`}
                     />
                   )}
                   <button
@@ -437,7 +438,7 @@ function Timeline() {
                     aria-label={title}
                     aria-current={index === i ? "step" : undefined}
                     onClick={() => go(i)}
-                    className="group relative flex w-full flex-col items-center gap-3 text-neutral-500 hover:text-black aria-[current=step]:text-black md:flex-row md:gap-5 md:text-left"
+                    className="group relative flex w-full flex-col items-center gap-3 text-neutral-500 hover:text-black aria-[current=step]:text-black "
                   >
                     <span className="grid size-12 shrink-0 place-items-center rounded-full border border-line bg-white ring-4 ring-paper group-aria-[current=step]:border-accent group-aria-[current=step]:bg-accent">
                       <Icon size={22} />
@@ -471,13 +472,13 @@ function Timeline() {
                     <p className="mt-4 text-lg font-medium tracking-tight">
                       {item.description}
                     </p>
-                    <p className="mt-4 max-w-xl leading-relaxed text-neutral-600 lg:text-lg">
+                    <p className="mx-auto mt-4 max-w-xl leading-relaxed text-neutral-600 lg:text-lg">
                       {item.story}
                     </p>
                   </motion.div>
                 ))}
               </div>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
                   className="btn border border-line disabled:cursor-default disabled:opacity-40"
                   disabled={!index}
@@ -508,12 +509,12 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Header />
-      <main className="flex flex-col gap-[14svh]">
+      <main className="text-center flex flex-col gap-[14svh]">
         <Hero />
         <Projects />
         <Timeline />
       </main>
-      <footer className="wrap flex flex-wrap justify-between gap-4 border-t border-line py-8 text-sm">
+      <footer className="wrap flex flex-wrap justify-center gap-6 border-t border-line py-8 text-sm">
         <a className="link" href={github}>
           <FaGithub />
           girofigliomeni
