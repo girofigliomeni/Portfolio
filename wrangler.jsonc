@@ -1,7 +1,9 @@
 {
   "name": "portfolio",
+  "main": "worker.ts",
   "compatibility_date": "2026-12-14",
   "assets": {
+    "binding": "ASSETS",
     "directory": "./dist"
   },
   "previews": {}

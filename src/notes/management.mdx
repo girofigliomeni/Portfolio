@@ -1,0 +1,21 @@
+export const meta = {title:"The cable I had to unplug", topic:"Networking", summary:"How I checked that my switch was reachable over the management VLAN.", related:"#homelab", action:"Explore the lab"}
+
+I had the HP 2920 management page open on my laptop. It looked like a win, except I still had a management cable plugged in. I could reach the switch. I couldn’t yet tell which path I was using.
+
+## Two paths to the same page
+
+The path I wanted went from my laptop over Wi-Fi to a FortiAP 231G, through port 36 on the switch, and onto the management VLAN. The cable gave me a second way in.
+
+I kept a way to reconnect, unplugged the management cable and opened the switch interface again. It loaded. That was the useful result.
+
+## What I checked separately
+
+1. **Address assignment.** I joined each wireless network and checked the laptop’s DHCP lease. Regular Wi-Fi placed it on VLAN 100. Management Wi-Fi placed it on VLAN 60.
+2. **Management access.** I reached the switch from management Wi-Fi after removing the cable.
+3. **Isolation.** From regular Wi-Fi, I couldn’t open the FortiGate admin interface.
+
+That last check had a different target. It tells me about access to the firewall, not every device on the management network.
+
+## What I’d record next time
+
+I’d make a row for each combination of source network, destination and service. A successful ping and a successful web login answer different questions. Keeping them in separate columns would have saved me some troubleshooting.
